@@ -6,6 +6,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.VisualTree;
+using PicView.Avalonia.CustomControls.Zoom;
 using PicView.Avalonia.UI;
 using R3;
 using CompositeDisposable = R3.CompositeDisposable;
@@ -257,6 +258,13 @@ public class AutoScrollViewer : ScrollViewer
         PseudoClasses.Set(ScrollingPseudoClass, true);
         
         if (!e.GetCurrentPoint(this).Properties.IsMiddleButtonPressed)
+        {
+            IsAutoScrolling = false;
+            return;
+        }
+
+        // Inside ZoomPanControl, middle-drag pans and plain middle-click resets zoom
+        if (this.FindAncestorOfType<ZoomPanControl>() is not null)
         {
             IsAutoScrolling = false;
             return;

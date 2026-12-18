@@ -61,7 +61,7 @@ internal static class PageRenderer
             Draw(canvas, layout, source, page.IsGrayscale, forPreview: false);
         }
 
-        return new PrintedPage(bitmap, page.PaperSize, page.Orientation, page.Copies, source?.Title ?? "PicView");
+        return new PrintedPage(bitmap, page.PaperSize, page.Orientation, page.Copies, source?.Title ?? "LimeView");
     }
 
     private static PrintLayout Layout(PrintSource? source, Snapshot page, PrintSettings settings, double dpi) =>

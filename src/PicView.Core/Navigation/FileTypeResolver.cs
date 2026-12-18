@@ -83,11 +83,6 @@ public static class FileTypeResolver
             return new FileTypeStruct(LoadAbleFileType.Directory, path);
         }
 
-        if (!string.IsNullOrWhiteSpace(s.GetURL()))
-        {
-            return new FileTypeStruct(LoadAbleFileType.Web, s);
-        }
-        
         if (Base64Decoder.IsBase64String(s, out var base64String))
         {
             return new FileTypeStruct(LoadAbleFileType.Base64, base64String);

@@ -77,6 +77,7 @@ public enum SettingKey
     ZoomSpeed,
 
     // Mouse
+    ScrollToZoom,
     DoubleClick,
     Touchpad
 }

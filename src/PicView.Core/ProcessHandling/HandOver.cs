@@ -155,7 +155,7 @@ public static class HandOverPipe
 
     private static string BuildName()
     {
-        var name = "PicView-HandOver-" + Environment.UserName;
+        var name = "LimeView-HandOver-" + Environment.UserName;
         if (OperatingSystem.IsWindows())
         {
             try

@@ -153,6 +153,8 @@ public static class SettingsSearchIndex
 
         // Mouse
         StartCategory(SettingsCategory.Mouse, t.Mouse);
+        Add(SettingKey.ScrollToZoom, t.ScrollToZoom,
+            t.MouseWheel, t.Zoom, t.CtrlToZoom, "Scroll Wheel Zoom Navigate");
         Add(SettingKey.DoubleClick, t.DoubleClick,
             t.ResetZoom, t.ToggleFullscreen, t.None, "Click");
         Add(SettingKey.Touchpad, t.UsingTouchpad,

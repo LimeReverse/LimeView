@@ -1,6 +1,5 @@
 using PicView.Avalonia.ColorManagement;
 using PicView.Avalonia.CustomControls;
-using PicView.Avalonia.Win32.PlatformUpdate;
 using PicView.Core.IPlatform;
 using PicView.Core.Update;
 
@@ -14,8 +13,5 @@ public partial class AboutWindow : GenericWindow, IPlatformSpecificUpdate
         ThemeManager.ApplyBackdrop(this, AboutView);
     }
 
-    public async Task HandlePlatformUpdate(UpdateInfo updateInfo, string tempPath)
-    {
-        await WinUpdateHelper.HandleWindowsUpdate(updateInfo, tempPath).ConfigureAwait(false);
-    }
+    public Task HandlePlatformUpdate(UpdateInfo updateInfo, string tempPath) => Task.CompletedTask;
 }

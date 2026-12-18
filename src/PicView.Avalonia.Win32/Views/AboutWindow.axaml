@@ -3,7 +3,7 @@
     CanResize="False"
     CornerRadius="8"
     SizeToContent="WidthAndHeight"
-    Title="Loading..."
+    Title="About LimeView"
     x:Class="PicView.Avalonia.Win32.Views.AboutWindow"
     x:DataType="viewModels:CoreViewModel"
     xmlns="https://github.com/avaloniaui"

@@ -53,7 +53,7 @@ public sealed class ImageTitleFormatterTests : IDisposable
 
         var tail = $" 3/10 {Files} (1920 x 1080, 16:9) 1{DecimalSeparator}5 KB";
         Assert.Equal("photo.jpg" + tail, titles.BaseTitle);
-        Assert.Equal("photo.jpg" + tail + " - PicView", titles.TitleWithAppName);
+        Assert.Equal("photo.jpg" + tail + " - LimeView", titles.TitleWithAppName);
         Assert.Equal(file.FullName + tail, titles.FilePathTitle);
     }
 
@@ -70,7 +70,7 @@ public sealed class ImageTitleFormatterTests : IDisposable
 
         var tail = $" 1/1 {File} (800 x 600, 4:3) 900 B{zoomText}";
         Assert.Equal("photo.jpg" + tail, titles.BaseTitle);
-        Assert.Equal("photo.jpg" + tail + " - PicView", titles.TitleWithAppName);
+        Assert.Equal("photo.jpg" + tail + " - LimeView", titles.TitleWithAppName);
         Assert.Equal(file.FullName + tail, titles.FilePathTitle);
     }
 
@@ -93,7 +93,7 @@ public sealed class ImageTitleFormatterTests : IDisposable
 
         var tail = $" 1/2 {Files} (10 x 10, 1:1) ";
         Assert.Equal("gone.jpg" + tail, titles.BaseTitle);
-        Assert.Equal("gone.jpg" + tail + " - PicView", titles.TitleWithAppName);
+        Assert.Equal("gone.jpg" + tail + " - LimeView", titles.TitleWithAppName);
         Assert.Equal(file.FullName + tail, titles.FilePathTitle);
     }
 
@@ -118,7 +118,7 @@ public sealed class ImageTitleFormatterTests : IDisposable
 
         var tail = $" [2/3] 5/5 {Files} (200 x 100, 2:1) 1 MB";
         Assert.Equal("scan.tif" + tail, titles.BaseTitle);
-        Assert.Equal("scan.tif" + tail + " - PicView", titles.TitleWithAppName);
+        Assert.Equal("scan.tif" + tail + " - LimeView", titles.TitleWithAppName);
         Assert.Equal(file.FullName + tail, titles.FilePathTitle);
     }
 
@@ -168,7 +168,7 @@ public sealed class ImageTitleFormatterTests : IDisposable
         var titles = ImageTitleFormatter.GenerateTitleForSingleImage(1920, 1080, "Clipboard image", 50);
 
         Assert.Equal("Clipboard image (1920 x 1080, 16:9) , 50%", titles.BaseTitle);
-        Assert.Equal("Clipboard image (1920 x 1080, 16:9) , 50% - PicView", titles.TitleWithAppName);
+        Assert.Equal("Clipboard image (1920 x 1080, 16:9) , 50% - LimeView", titles.TitleWithAppName);
         Assert.Equal(titles.BaseTitle, titles.FilePathTitle);
     }
 
@@ -185,7 +185,7 @@ public sealed class ImageTitleFormatterTests : IDisposable
         var firstDetails = $" (1920 x 1080, 16:9) 1{DecimalSeparator}5 KB ⇜ || ⇝ ";
         var secondDetails = $" (800 x 600, 4:3) 900 B [0 & 1 / 2 {Files}]";
         Assert.Equal("a.jpg" + firstDetails + "b.png" + secondDetails, titles.BaseTitle);
-        Assert.Equal(titles.BaseTitle + " - PicView", titles.TitleWithAppName);
+        Assert.Equal(titles.BaseTitle + " - LimeView", titles.TitleWithAppName);
         Assert.Equal(first.FullName + firstDetails + second.FullName + secondDetails, titles.FilePathTitle);
     }
 

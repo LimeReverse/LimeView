@@ -1,83 +1,173 @@
 <UserControl
+    Background="Transparent"
     x:Class="PicView.Avalonia.Views.UC.StartUpMenu"
-    xmlns="https://github.com/avaloniaui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:viewModels="clr-namespace:PicView.Core.ViewModels;assembly=PicView.Core"
     x:DataType="viewModels:TabViewModel"
-    Background="{DynamicResource StartUpMenuBackground}">
+    xmlns="https://github.com/avaloniaui"
+    xmlns:keybindings="using:PicView.Core.Keybindings"
+    xmlns:viewModels="clr-namespace:PicView.Core.ViewModels;assembly=PicView.Core"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <UserControl.Resources>
-        <SolidColorBrush x:Key="SelectFileBrush" Color="{DynamicResource StartUpMenuForeground}" />
-        <SolidColorBrush x:Key="OpenLastFileBrush" Color="{DynamicResource StartUpMenuForeground}" />
-        <SolidColorBrush x:Key="PasteBrush" Color="{DynamicResource StartUpMenuForeground}" />
+        <SolidColorBrush Color="{DynamicResource StartUpMenuForeground}" x:Key="SelectFileBrush" />
+        <SolidColorBrush Color="{DynamicResource StartUpMenuForeground}" x:Key="OpenLastFileBrush" />
+        <SolidColorBrush Color="{DynamicResource StartUpMenuForeground}" x:Key="PasteBrush" />
     </UserControl.Resources>
     <Panel>
-        <Viewbox
-            x:Name="LogoViewbox"
-            Margin="15,20"
-            HorizontalAlignment="Center"
-            VerticalAlignment="Center">
-            <Image
-                x:Name="Logo"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                Source="{StaticResource LogoImage}"
-                Stretch="Fill" />
-        </Viewbox>
         <StackPanel
-            x:Name="Buttons"
-            Height="30"
-            Margin="0,220,25,16"
             HorizontalAlignment="Center"
-            VerticalAlignment="Bottom"
-            Orientation="Horizontal">
+            Margin="16,0,16,56"
+            Spacing="10"
+            VerticalAlignment="Center">
+            <Viewbox
+                HorizontalAlignment="Center"
+                MaxHeight="132"
+                MaxWidth="132"
+                VerticalAlignment="Center"
+                x:Name="LogoViewbox">
+                <Image
+                    HorizontalAlignment="Center"
+                    Source="{StaticResource LogoImage}"
+                    Stretch="Uniform"
+                    VerticalAlignment="Center"
+                    x:Name="Logo" />
+            </Viewbox>
 
-            <Button x:Name="SelectFileButton" Background="Transparent">
-                <StackPanel Orientation="Horizontal">
+            <TextBlock
+                Classes="txt bold"
+                FontSize="22"
+                Foreground="{DynamicResource MainTextColor}"
+                HorizontalAlignment="Center"
+                Text="LimeView"
+                TextAlignment="Center" />
+
+            <TextBlock
+                Classes="txt"
+                FontSize="12.5"
+                Foreground="{DynamicResource MainTextColorFaded}"
+                HorizontalAlignment="Center"
+                Opacity="0.75"
+                Text="Drop an image here or choose an option below"
+                TextAlignment="Center" />
+        </StackPanel>
+
+        <StackPanel
+            HorizontalAlignment="Center"
+            Margin="0,220,0,20"
+            Orientation="Horizontal"
+            Spacing="10"
+            VerticalAlignment="Bottom"
+            x:Name="Buttons">
+
+            <Button
+                Background="{DynamicResource ToolWindowButtonBackground}"
+                BorderBrush="{DynamicResource ToolWindowButtonBorderColor}"
+                BorderThickness="1"
+                Classes="MenuItemHover"
+                CornerRadius="8"
+                Padding="14,8"
+                x:Name="SelectFileButton">
+                <StackPanel
+                    Orientation="Horizontal"
+                    Spacing="8"
+                    VerticalAlignment="Center">
                     <Path
-                        Height="18"
                         Data="{StaticResource FolderGeometry}"
                         Fill="{StaticResource SelectFileBrush}"
-                        Stretch="Uniform" />
+                        Height="15"
+                        Stretch="Uniform"
+                        VerticalAlignment="Center" />
                     <Label
-                        x:Name="OpenFileDialogLabel"
-                        Padding="8,9,15,5"
-                        Content="{Binding ParentWindowContext.Translation.OpenFileDialog.Value}"
-                        FontFamily="/Assets/Fonts/Roboto-Bold.ttf#Roboto"
-                        FontSize="14"
-                        Foreground="{StaticResource SelectFileBrush}" />
+                        Content="{CompiledBinding ParentWindowContext.Translation.OpenFileDialog.Value, Mode=OneWay}"
+                        FontFamily="/Assets/Fonts/Roboto-Medium.ttf#Roboto"
+                        FontSize="13"
+                        Foreground="{StaticResource SelectFileBrush}"
+                        Padding="0"
+                        VerticalAlignment="Center"
+                        x:Name="OpenFileDialogLabel" />
                 </StackPanel>
             </Button>
 
-            <Button x:Name="OpenLastFileButton" Background="Transparent">
-                <StackPanel Height="30" Orientation="Horizontal">
+            <Button
+                Background="{DynamicResource ToolWindowButtonBackground}"
+                BorderBrush="{DynamicResource ToolWindowButtonBorderColor}"
+                BorderThickness="1"
+                Classes="MenuItemHover"
+                CornerRadius="8"
+                Padding="14,8"
+                x:Name="OpenLastFileButton">
+                <StackPanel
+                    Orientation="Horizontal"
+                    Spacing="8"
+                    VerticalAlignment="Center">
                     <Path
-                        Height="18"
                         Data="{StaticResource PlaySkipForwardGeometry}"
                         Fill="{StaticResource OpenLastFileBrush}"
-                        Stretch="Uniform" />
+                        Height="15"
+                        Stretch="Uniform"
+                        VerticalAlignment="Center" />
                     <Label
-                        x:Name="OpenLastFileLabel"
-                        Padding="8,8,15,2"
-                        FontFamily="/Assets/Fonts/Roboto-Bold.ttf#Roboto"
-                        FontSize="14"
-                        Foreground="{StaticResource OpenLastFileBrush}" />
+                        FontFamily="/Assets/Fonts/Roboto-Medium.ttf#Roboto"
+                        FontSize="13"
+                        Foreground="{StaticResource OpenLastFileBrush}"
+                        Padding="0"
+                        VerticalAlignment="Center"
+                        x:Name="OpenLastFileLabel" />
                 </StackPanel>
             </Button>
 
-            <Button x:Name="PasteButton" Background="Transparent">
-                <StackPanel Height="30" Orientation="Horizontal">
+            <Button
+                Background="{DynamicResource ToolWindowButtonBackground}"
+                BorderBrush="{DynamicResource ToolWindowButtonBorderColor}"
+                BorderThickness="1"
+                Classes="MenuItemHover"
+                CornerRadius="8"
+                Padding="14,8"
+                x:Name="PasteButton">
+                <StackPanel
+                    Orientation="Horizontal"
+                    Spacing="8"
+                    VerticalAlignment="Center">
                     <Path
-                        Width="20"
-                        Height="20"
                         Data="{StaticResource PasteGeometry}"
                         Fill="{StaticResource PasteBrush}"
-                        Stretch="Fill" />
+                        Height="15"
+                        Stretch="Uniform"
+                        VerticalAlignment="Center"
+                        Width="15" />
                     <Label
-                        x:Name="FilePasteLabel"
-                        Padding="8,9,15,5"
-                        FontFamily="/Assets/Fonts/Roboto-Bold.ttf#Roboto"
-                        FontSize="14"
-                        Foreground="{StaticResource PasteBrush}" />
+                        FontFamily="/Assets/Fonts/Roboto-Medium.ttf#Roboto"
+                        FontSize="13"
+                        Foreground="{StaticResource PasteBrush}"
+                        Padding="0"
+                        VerticalAlignment="Center"
+                        x:Name="FilePasteLabel" />
+                </StackPanel>
+            </Button>
+
+            <Button
+                Background="{DynamicResource ToolWindowButtonBackground}"
+                BorderBrush="{DynamicResource ToolWindowButtonBorderColor}"
+                BorderThickness="1"
+                Classes="MenuItemHover"
+                Command="{CompiledBinding ParentWindowContext.RunActionCommand}"
+                CommandParameter="{x:Static keybindings:Actions.SettingsWindow}"
+                CornerRadius="8"
+                Padding="14,8"
+                x:Name="SettingsButton">
+                <StackPanel
+                    Orientation="Horizontal"
+                    Spacing="8"
+                    VerticalAlignment="Center">
+                    <Image
+                        Height="15"
+                        Source="{StaticResource CogImage}"
+                        VerticalAlignment="Center"
+                        Width="15" />
+                    <TextBlock
+                        Classes="txt"
+                        FontSize="13"
+                        Foreground="{DynamicResource StartUpMenuForeground}"
+                        Text="{CompiledBinding ParentWindowContext.Translation.Settings.Value, Mode=OneWay}"
+                        VerticalAlignment="Center" />
                 </StackPanel>
             </Button>
         </StackPanel>

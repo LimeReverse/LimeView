@@ -1,7 +1,6 @@
 using PicView.Core.Config;
 using PicView.Core.IPlatform;
 using PicView.Core.Localization;
-using PicView.Core.Update;
 using R3;
 
 namespace PicView.Core.ViewModels;
@@ -17,11 +16,9 @@ public class AboutViewModel : IDisposable
     public BindableReactiveProperty<bool> IsUpdateAvailable { get; } = new(true);
     public BindableReactiveProperty<string?> UpdateVersionNumber { get; } = new (VersionHelper.GetCurrentVersion(), StringComparer.OrdinalIgnoreCase);
 
-    private readonly IPlatformSpecificUpdate _update;
-
     public AboutViewModel(IPlatformSpecificUpdate update)
     {
-        _update = update;
+        _ = update;
         UpdateCommand = new ReactiveCommand(UpdateCurrentVersion);
         _disposables.Add(UpdateCommand);
         _disposables.Add(UpdateStatusText);
@@ -37,25 +34,14 @@ public class AboutViewModel : IDisposable
 
     public async ValueTask UpdateCurrentVersion() => 
         await UpdateCurrentVersion(unit: default, cancellationToken: CancellationToken.None).ConfigureAwait(false);
-    public async ValueTask UpdateCurrentVersion(Unit unit, CancellationToken cancellationToken)
+    public ValueTask UpdateCurrentVersion(Unit unit, CancellationToken cancellationToken)
     {
-        try
-        {
-            IsLoading.Value = true;
-            IsHitTestVisible.Value = false;
-            WindowOpacity.Value = 0.2;
-            IsUpdateAvailable.Value = await UpdateManager.UpdateCurrentVersion(_update).ConfigureAwait(false);
-            if (!IsUpdateAvailable.Value)
-            {
-                UpdateStatusText.Value = TranslationManager.Translation.NoUpdateFound;
-            }
-        }
-        finally
-        {
-            IsLoading.Value = false;
-            IsHitTestVisible.Value = true;
-            WindowOpacity.Value = 1;
-        }
+        IsLoading.Value = false;
+        IsHitTestVisible.Value = true;
+        WindowOpacity.Value = 1;
+        IsUpdateAvailable.Value = false;
+        UpdateStatusText.Value = TranslationManager.Translation.NoUpdateFound;
+        return ValueTask.CompletedTask;
     }
     
     public void Dispose()

@@ -411,6 +411,30 @@ public class ZoomPanControlTests
         });
     }
 
+    [AvaloniaFact]
+    public void MiddleDrag_WhenZoomedIn_PansWithoutResettingZoom()
+        => Hosted(ZoomPanHost.ImageViewer, (window, control, _) =>
+        {
+            window.MouseDown(new Point(200, 150), MouseButton.Middle);
+            window.MouseMove(new Point(150, 150));
+            window.MouseUp(new Point(150, 150), MouseButton.Middle);
+
+            Assert.Equal(2, control.Scale);
+            Assert.Equal(-250, control.TranslateX);
+        });
+
+    [AvaloniaFact]
+    public void MiddleClick_WhenZoomedIn_ResetsZoom()
+        => Hosted(ZoomPanHost.ImageViewer, (window, control, _) =>
+        {
+            window.MouseDown(new Point(200, 150), MouseButton.Middle);
+            window.MouseUp(new Point(200, 150), MouseButton.Middle);
+
+            Assert.Equal(1, control.Scale);
+            Assert.Equal(0, control.TranslateX);
+            Assert.Equal(0, control.TranslateY);
+        });
+
     /// <summary>
     /// Runs <paramref name="test"/> on a control the size of a child of <paramref name="width"/> by
     /// <paramref name="height"/>, in a larger window, that takes the scaled image's size while it zooms below

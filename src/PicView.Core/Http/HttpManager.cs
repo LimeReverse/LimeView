@@ -14,26 +14,14 @@ public static class HttpManager
     }
     
     /// <summary>
-    /// Creates a download client and prepares temporary file path
+    /// Network downloads are disabled in LimeView.
     /// </summary>
-    /// <param name="url">URL to download from</param>
-    /// <returns>HttpDownload object with client and destination path</returns>
-    /// <exception cref="Exception">Thrown when unable to create temp directory</exception>
-    public static HttpDownload GetDownloadClient(string url)
-    {
-        // Create temp directory
-        var tempPath = TempFileManager.GetNewTempFilePath(url);
-        var fileName = GetSafeFileName(url);
-        var downloadPath = Path.Combine(tempPath, fileName);
-
-        var client = new HttpClientDownloadWithProgress(url, downloadPath);
-
-        return new HttpDownload
+    public static HttpDownload GetDownloadClient(string url) =>
+        new()
         {
-            DownloadPath = downloadPath,
-            Client = client
+            DownloadPath = string.Empty,
+            Client = null
         };
-    }
     
     /// <summary>
     /// Gets a file name from URL that is safe to use as a file path

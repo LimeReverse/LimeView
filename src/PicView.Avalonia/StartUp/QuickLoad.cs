@@ -56,9 +56,9 @@ public static class QuickLoad
                             .ConfigureAwait(false);
                     break;
                 case FileTypeResolver.LoadAbleFileType.Zip:
-                case FileTypeResolver.LoadAbleFileType.Web:
                     result = await LoadThroughCoreAsync(mainWindow, core, check.Value.Data).ConfigureAwait(false);
                     break;
+                case FileTypeResolver.LoadAbleFileType.Web:
                 default:
                     result = LoadResult.Failed();
                     break;

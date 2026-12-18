@@ -39,8 +39,6 @@ public partial class MainView : UserControl
 
         if (OperatingSystem.IsMacOS())
         {
-            LockScreenItem.IsVisible = false;
-            
             // Move alt hover to left side on macOS and switch button order
             DockPanel.SetDock(AltClose, Dock.Left);
             DockPanel.SetDock(AltMinimize, Dock.Left);

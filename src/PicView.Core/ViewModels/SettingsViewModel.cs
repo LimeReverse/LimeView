@@ -217,6 +217,7 @@ public class SettingsViewModel : IDisposable
 
     // Mouse
     public BindableReactiveProperty<int> MouseDoubleClickBehaviorIndex { get; }
+    public BindableReactiveProperty<bool> IsScrollToZoomEnabled { get; } = new(Settings.Zoom.ScrollToZoom);
 
     // Language
     public BindableReactiveProperty<List<LanguageItem>> AvailableLanguages { get; } = new();
@@ -298,6 +299,7 @@ public class SettingsViewModel : IDisposable
             IsShowingRecycleDialog,
             IsRecyclingOnSave,
             IsUsingTouchpad,
+            IsScrollToZoomEnabled,
             NavSpeed,
             ZoomSpeed,
             MouseDoubleClickBehaviorIndex,
@@ -406,6 +408,15 @@ public class SettingsViewModel : IDisposable
 
         Observable.EveryValueChanged(this, x => x.IsUsingTouchpad.CurrentValue)
             .Subscribe(x => Settings.Zoom.IsUsingTouchPad = x).AddTo(ref _disposables);
+
+        IsScrollToZoomEnabled
+            .Skip(1)
+            .SubscribeAwait(async (x, _) =>
+            {
+                Settings.Zoom.ScrollToZoom = x;
+                await SaveSettingsAsync().ConfigureAwait(false);
+            }, DebugHelper.LogError(nameof(SettingsViewModel), nameof(SubscriptionSettingsUpdate)))
+            .AddTo(ref _disposables);
 
         Observable.EveryValueChanged(this, x => x.IsShowingConfirmationOnEsc.CurrentValue)
             .Subscribe(x => Settings.UIProperties.ShowConfirmationOnEsc = x).AddTo(ref _disposables);

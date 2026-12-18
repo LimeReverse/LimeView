@@ -2,7 +2,6 @@ using PicView.Core.ArchiveHandling;
 using PicView.Core.DebugTools;
 using PicView.Core.FileHandling;
 using PicView.Core.FileSorting;
-using PicView.Core.Http;
 using PicView.Core.Localization;
 using PicView.Core.Models;
 using PicView.Core.Navigation.Interfaces;
@@ -251,88 +250,8 @@ public sealed class TabLoad
         }
     }
 
-    private async ValueTask<LoadResult> LoadUrlAsync(string url, Run run)
-    {
-        var platform = _services.Platform;
-        var safeFileName = HttpManager.GetSafeFileName(url);
-        var destPath = TempFileManager.GetNewTempFilePath(safeFileName);
-
-        using var client = new HttpClientDownloadWithProgress(url, destPath);
-        client.ProgressChanged += (totalFileSize, totalBytesDownloaded, progressPercentage) =>
-        {
-            // A newer load owns the titles and the taskbar, so an overtaken download reports nothing
-            if (!IsCurrent(run))
-            {
-                return;
-            }
-
-            var displayProgress = HttpManager.GetProgressDisplay(totalFileSize, totalBytesDownloaded, progressPercentage);
-            // Each report enters Downloading anew, and its ticket is the one this load ends
-            run.Ticket = _tab.SetDownloading(
-                $"{safeFileName} {TranslationManager.Translation?.Downloading} {displayProgress}");
-
-            if (Settings.UIProperties.IsTaskbarProgressEnabled && totalBytesDownloaded.HasValue && totalFileSize.HasValue)
-            {
-                platform.SetTaskbarProgress((ulong)totalBytesDownloaded.Value, (ulong)totalFileSize.Value);
-            }
-        };
-
-        try
-        {
-            platform.StopTaskbarProgress();
-            await client.StartDownloadAsync(run.Token).ConfigureAwait(false);
-
-            platform.StopTaskbarProgress();
-
-            // Nothing shows, so the progress text must not stay in the titles: the end of the load ends its ticket
-            if (run.Token.IsCancellationRequested)
-            {
-                return LoadResult.Failed();
-            }
-
-            if (!IsCurrent(run))
-            {
-                return LoadResult.Superseded;
-            }
-
-            var model = await _services.ImageLoader.GetImageModelAsync(new FileInfo(destPath), run.Token)
-                .ConfigureAwait(false);
-            if (!IsCurrent(run))
-            {
-                return LoadResult.Superseded;
-            }
-
-            // Drops the iterator only now, as for a clipboard image, so browsing files again makes a new one and
-            // SourceOpener docks the gallery again. A download that fails leaves the tab browsing what it browsed.
-            _tab.DisposeImageIterator();
-
-            // Set before the image is shown, since the tab records the URL then
-            _tab.SourceURL = url;
-            _tab.DisplaySingleImage(model, SingleImageType.Url, url);
-            run.IsShown = true;
-
-            _tab.Archives.Cleanup();
-            return LoadResult.Loaded;
-        }
-        catch (OperationCanceledException)
-        {
-            platform.StopTaskbarProgress();
-            return IsCurrent(run) ? LoadResult.Failed() : LoadResult.Superseded;
-        }
-        catch (Exception e)
-        {
-            DebugHelper.LogDebug(nameof(TabLoad), nameof(LoadUrlAsync), e);
-            platform.StopTaskbarProgress();
-            if (!IsCurrent(run))
-            {
-                return LoadResult.Superseded;
-            }
-
-            // Held until the next load, so the user sees that this one failed
-            _tab.SetError(TranslationManager.Translation?.ErrorLoadingImage ?? "Error");
-            return LoadResult.Failed(e.Message);
-        }
-    }
+    private ValueTask<LoadResult> LoadUrlAsync(string url, Run run) =>
+        ValueTask.FromResult(LoadResult.Failed());
 
     /// <summary>
     /// Shows <paramref name="file"/>, from <paramref name="given"/> or the cache, then lists the files around it:

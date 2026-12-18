@@ -8,7 +8,7 @@ namespace PicView.Core.Extensions;
 /// </summary>
 public static partial class StringExtensions
 {
-    public const string AppName = "PicView";
+    public const string AppName = "LimeView";
 
     /// <summary>
     /// Combines two strings with a " || " separator efficiently, with exactly one string allocation.

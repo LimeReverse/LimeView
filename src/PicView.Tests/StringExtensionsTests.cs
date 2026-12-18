@@ -83,9 +83,9 @@ public class StringExtensionsTests
     }
 
     [Theory]
-    [InlineData("Image.png", "Image.png - PicView")]
-    [InlineData("", "PicView")]
-    [InlineData(null, "PicView")]
+    [InlineData("Image.png", "Image.png - LimeView")]
+    [InlineData("", "LimeView")]
+    [InlineData(null, "LimeView")]
     public void CombineWithAppName_ValidInputs_ReturnsExpectedString(string? value, string expected)
     {
         var result = StringExtensions.CombineWithAppName(value);

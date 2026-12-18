@@ -1,21 +1,26 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Media;
 using Avalonia.Interactivity;
-using R3;
+using Avalonia.Media;
+using Avalonia.Threading;
 using PicView.Avalonia.CustomControls;
 using PicView.Avalonia.DragAndDrop;
 using PicView.Avalonia.UI;
 using PicView.Avalonia.WindowBehavior;
+using PicView.Core.DebugTools;
 using PicView.Core.Sizing;
 using PicView.Core.ViewModels;
+using R3;
+using CompositeDisposable = R3.CompositeDisposable;
 
 namespace PicView.Avalonia.Views.UC;
 
 public partial class BottomBar : UserControl, IDisposable
 {
     private readonly IDisposable _sizingWhenShown;
+    private CompositeDisposable? _viewSubscriptions;
+    private bool _handlersAttached;
 
     public BottomBar()
     {
@@ -39,28 +44,97 @@ public partial class BottomBar : UserControl, IDisposable
 
     private void OnLoaded(object? sender, RoutedEventArgs e)
     {
-        PointerPressed += OnPointerPressed;
-        PointerExited += OnPointerExited;
+        if (!_handlersAttached)
+        {
+            _handlersAttached = true;
+            PointerPressed += OnPointerPressed;
+            PointerExited += OnPointerExited;
 
-        PreviousButton.Click += OnPreviousButtonClick;
-        NextButton.Click += OnNextButtonClick;
-        RotateRightButton.Click += OnRotateRightButtonClick;
-        RotateLeftButton.Click += OnRotateLeftButtonClick;
-        FileMenuButton.Click += OnFileMenuButtonClick;
-        ZoomInButton.Click += OnZoomInButtonClick;
-        ZoomOutButton.Click += OnZoomOutButtonClick;
-        ResetZoomButton.Click += OnResetZoomButtonClick;
-        FlipButton.Click += OnFlipButtonClick;
-        SettingsMenuButton.Click += OnSettingsMenuButtonClick;
+            PreviousButton.Click += OnPreviousButtonClick;
+            NextButton.Click += OnNextButtonClick;
+            RotateRightButton.Click += OnRotateRightButtonClick;
+            ResetZoomButton.Click += OnResetZoomButtonClick;
+        }
+
+        BindViewModel();
 
         if (Settings.Theme.GlassTheme)
         {
             ApplyGlassTheme();
         }
-        else if (!Settings.Theme.Dark)
+    }
+
+    private void BindViewModel()
+    {
+        _viewSubscriptions?.Dispose();
+        _viewSubscriptions = null;
+
+        if (DataContext is not MainWindowViewModel vm)
         {
-            ApplyLightTheme();
+            return;
         }
+
+        var subscriptions = new CompositeDisposable();
+
+        vm.WindowSettings.IsTopMost
+            .Subscribe(isTopMost => Dispatcher.UIThread.Post(() => UpdatePinButtonState(isTopMost)),
+                DebugHelper.LogError(nameof(BottomBar), nameof(UpdatePinButtonState)))
+            .AddTo(subscriptions);
+
+        vm.WindowTabs.ActiveTab
+            .Select(tab => tab is null
+                ? Observable.Empty<TabViewModel>()
+                : Observable.Merge(
+                    Observable.Return(Unit.Default),
+                    tab.Shown.AsUnitObservable(),
+                    tab.Zoom.Level.AsUnitObservable(),
+                    tab.NavigationIndex.AsObservable().AsUnitObservable(),
+                    tab.MaxIndex.AsObservable().AsUnitObservable())
+                    .Select(_ => tab))
+            .Switch()
+            .Subscribe(tab => Dispatcher.UIThread.Post(() => UpdateStatusReadout(tab)),
+                DebugHelper.LogError(nameof(BottomBar), nameof(UpdateStatusReadout)))
+            .AddTo(subscriptions);
+
+        _viewSubscriptions = subscriptions;
+    }
+
+    private void UpdatePinButtonState(bool isTopMost)
+    {
+        PinButton.Classes.Set("active", isTopMost);
+
+        var iconKey = isTopMost ? "UnPinImage" : "PinImage";
+        if (Application.Current is { } app &&
+            app.TryGetResource(iconKey, app.ActualThemeVariant, out var resource) &&
+            resource is DrawingImage icon)
+        {
+            PinButton.Icon = icon;
+        }
+    }
+
+    private void UpdateStatusReadout(TabViewModel tab)
+    {
+        var model = tab.Model;
+        if (model.Image is null && model.FileInfo is null)
+        {
+            StatusReadoutText.Text = string.Empty;
+            return;
+        }
+
+        var parts = new List<string>(3);
+        var count = tab.MaxIndex.CurrentValue;
+        if (count > 0)
+        {
+            parts.Add($"{tab.NavigationIndex.CurrentValue + 1} / {count}");
+        }
+
+        if (model.PixelWidth > 0 && model.PixelHeight > 0)
+        {
+            parts.Add($"{model.PixelWidth} × {model.PixelHeight}");
+        }
+
+        parts.Add($"{tab.Zoom.Level.CurrentValue}%");
+        StatusReadoutText.Text = string.Join("  •  ", parts);
     }
 
     private void OnPointerPressed(object? sender, PointerPressedEventArgs e) => MoveWindow(e);
@@ -71,6 +145,7 @@ public partial class BottomBar : UserControl, IDisposable
         {
             return;
         }
+
         DragAndDropManager.RemoveDragDropView(mainWindow);
     }
 
@@ -83,7 +158,7 @@ public partial class BottomBar : UserControl, IDisposable
 
         vm.ClickedButton = ClickedButton.BottomBarPrevious;
         vm.TopTitlebarViewModel.CloseDropDownMenu();
-        UIHelper.SetButtonInterval((IconButton?)PreviousButton);
+        UIHelper.SetButtonInterval(PreviousButton);
     }
 
     private void OnNextButtonClick(object? sender, RoutedEventArgs e)
@@ -95,7 +170,7 @@ public partial class BottomBar : UserControl, IDisposable
 
         vm.ClickedButton = ClickedButton.BottomBarNext;
         vm.TopTitlebarViewModel.CloseDropDownMenu();
-        UIHelper.SetButtonInterval((IconButton?)NextButton);
+        UIHelper.SetButtonInterval(NextButton);
     }
 
     private void OnRotateRightButtonClick(object? sender, RoutedEventArgs e)
@@ -109,55 +184,6 @@ public partial class BottomBar : UserControl, IDisposable
         vm.ClickedButton = ClickedButton.BottomBarRotateRight;
     }
 
-    private void OnRotateLeftButtonClick(object? sender, RoutedEventArgs e)
-    {
-        if (DataContext is not MainWindowViewModel vm)
-        {
-            return;
-        }
-
-        vm.TopTitlebarViewModel.CloseDropDownMenu();
-        vm.ClickedButton = ClickedButton.BottomBarRotateLeft;
-    }
-
-    private void OnFileMenuButtonClick(object? sender, RoutedEventArgs e)
-    {
-        if (DataContext is not MainWindowViewModel vm)
-        {
-            return;
-        }
-
-        if (Bounds.Width <= SizeDefaults.BottomMenusBp)
-        {
-            if (TopLevel.GetTopLevel(this) is not MainWindow mainWindow)
-            {
-                return;
-            }
-
-            mainWindow.AddQuickEditingDialog();
-        }
-        else
-        {
-            vm.TopTitlebarViewModel.DropDownMenu.ToggleFileMenu();
-        }
-    }
-
-    private void OnZoomInButtonClick(object? sender, RoutedEventArgs e)
-    {
-        if (DataContext is MainWindowViewModel vm)
-        {
-            vm.TopTitlebarViewModel.CloseDropDownMenu();
-        }
-    }
-
-    private void OnZoomOutButtonClick(object? sender, RoutedEventArgs e)
-    {
-        if (DataContext is MainWindowViewModel vm)
-        {
-            vm.TopTitlebarViewModel.CloseDropDownMenu();
-        }
-    }
-
     private void OnResetZoomButtonClick(object? sender, RoutedEventArgs e)
     {
         if (DataContext is MainWindowViewModel vm)
@@ -166,123 +192,29 @@ public partial class BottomBar : UserControl, IDisposable
         }
     }
 
-    private void OnFlipButtonClick(object? sender, RoutedEventArgs e)
-    {
-        if (DataContext is MainWindowViewModel vm)
-        {
-            vm.TopTitlebarViewModel.CloseDropDownMenu();
-        }
-    }
-
-    private void OnSettingsMenuButtonClick(object? sender, RoutedEventArgs e)
-    {
-        if (DataContext is not MainWindowViewModel vm)
-        {
-            return;
-        }
-
-        if (Bounds.Width <= SizeDefaults.BottomMenusBp)
-        {
-            if (TopLevel.GetTopLevel(this) is not MainWindow mainWindow)
-            {
-                return;
-            }
-
-            mainWindow.AddQuickSettingsDialog();
-        }
-        else
-        {
-            vm.TopTitlebarViewModel.DropDownMenu.ToggleSettingsMenu();
-        }
-    }
-    
     private void ApplyGlassTheme()
     {
-        if (!Application.Current.TryGetResource("SecondaryTextColor",
-                Application.Current.RequestedThemeVariant, out var textColor))
+        if (Application.Current is null ||
+            !Application.Current.TryGetResource("SecondaryTextColor",
+                Application.Current.RequestedThemeVariant, out var textColor) ||
+            textColor is not Color color)
         {
             return;
         }
-        
-        if (textColor is not Color color)
-        {
-            return;
-        }
-        var alphaBrush = new SolidColorBrush(Color.FromArgb(15, 100, 100, 100));
-                
+
         MainBottomBorder.Background = Brushes.Transparent;
         MainBottomBorder.BorderThickness = new Thickness(0);
 
-        FileMenuButton.Background = Brushes.Transparent;
-        FileMenuButton.Classes.Remove("noBorderHover");
-        FileMenuButton.Classes.Add("hover");
-
-        ResetZoomButton.Background = Brushes.Transparent;
-        ResetZoomButton.Classes.Remove("noBorderHover");
-        ResetZoomButton.Classes.Add("hover");
-
-        SettingsMenuButton.Background = Brushes.Transparent;
-        SettingsMenuButton.Classes.Remove("noBorderHover");
-        SettingsMenuButton.Classes.Add("hover");
-
-        ZoomInButton.Background = alphaBrush;
-        ZoomInButton.Classes.Remove("noBorderHover");
-        ZoomInButton.Classes.Add("hover");
-
-        ZoomOutButton.Background = alphaBrush;
-        ZoomOutButton.Classes.Remove("noBorderHover");
-        ZoomOutButton.Classes.Add("hover");
-
-        NextButton.Background = alphaBrush;
-
-        PreviousButton.Background = alphaBrush;
-
-        RotateRightButton.Background = alphaBrush;
-        RotateRightButton.Classes.Remove("noBorderHover");
-        RotateRightButton.Classes.Add("hover");
-                
-        RotateLeftButton.Background = Brushes.Transparent;
-        RotateLeftButton.Classes.Remove("noBorderHover");
-        RotateLeftButton.Classes.Add("hover");
-
-        FlipButton.Background = alphaBrush;
-        FlipButton.Classes.Remove("noBorderHover");
-        FlipButton.Classes.Add("hover");
-
-        FileMenuButton.Foreground = new SolidColorBrush(color);
-        RotateLeftButton.Foreground = new SolidColorBrush(color);
-        ResetZoomButton.Foreground = new SolidColorBrush(color);
-        SettingsMenuButton.Foreground = new SolidColorBrush(color);
-
-        NextButton.Foreground = new SolidColorBrush(color);
-        PreviousButton.Foreground = new SolidColorBrush(color);
-    }
-
-    private void ApplyLightTheme()
-    {
-        FileMenuButton.Classes.Remove("BottomBarHover");
-        FileMenuButton.Classes.Add("AltHover");
-
-        RotateLeftButton.Classes.Remove("BottomBarToolHover");
-        RotateLeftButton.Classes.Add("AltHover");
-
-        ResetZoomButton.Classes.Remove("BottomBarToolHover");
-        ResetZoomButton.Classes.Add("AltHover");
-
-        ZoomOutButton.Classes.Remove("BottomBarToolHover");
-        ZoomOutButton.Classes.Add("AltHover");
-        
-        ZoomInButton.Classes.Remove("BottomBarToolHover");
-        ZoomInButton.Classes.Add("AltHover");
-
-        RotateRightButton.Classes.Remove("BottomBarToolHover");
-        RotateRightButton.Classes.Add("AltHover");
-        
-        FlipButton.Classes.Remove("BottomBarToolHover");
-        FlipButton.Classes.Add("AltHover");
-        
-        SettingsMenuButton.Classes.Remove("BottomBarHover");
-        SettingsMenuButton.Classes.Add("AltHover");
+        var brush = new SolidColorBrush(color);
+        PreviousButton.Foreground = brush;
+        NextButton.Foreground = brush;
+        RotateRightButton.Foreground = brush;
+        ResetZoomButton.Foreground = brush;
+        PinButton.Foreground = brush;
+        FullscreenButton.Foreground = brush;
+        SettingsMenuButton.Foreground = brush;
+        MoreButton.Foreground = brush;
+        StatusReadoutText.Foreground = brush;
     }
 
     private void MoveWindow(PointerPressedEventArgs e)
@@ -301,9 +233,9 @@ public partial class BottomBar : UserControl, IDisposable
         {
             return;
         }
-        
+
         vm.TopTitlebarViewModel.CloseDropDownMenu();
-        
+
         if (TopLevel.GetTopLevel(this) is MainWindow mainWindow)
         {
             WindowFunctions.WindowDragAndDoubleClickBehavior(mainWindow, e);
@@ -323,27 +255,25 @@ public partial class BottomBar : UserControl, IDisposable
             > SizeDefaults.SmallNavBtnBp => 60,
             _ => 50
         };
-
-        ZoomInButton.Width = ZoomOutButton.Width = FlipButton.Width = RotateRightButton.Width =
-            width > SizeDefaults.SmallNavBtnBp ? 38 : 33;
     }
-    
+
     public void Dispose()
     {
         Loaded -= OnLoaded;
-        PointerPressed -= OnPointerPressed;
-        PointerExited -= OnPointerExited;
+        if (_handlersAttached)
+        {
+            PointerPressed -= OnPointerPressed;
+            PointerExited -= OnPointerExited;
 
-        PreviousButton.Click -= OnPreviousButtonClick;
-        NextButton.Click -= OnNextButtonClick;
-        RotateRightButton.Click -= OnRotateRightButtonClick;
-        RotateLeftButton.Click -= OnRotateLeftButtonClick;
-        FileMenuButton.Click -= OnFileMenuButtonClick;
-        ZoomInButton.Click -= OnZoomInButtonClick;
-        ZoomOutButton.Click -= OnZoomOutButtonClick;
-        ResetZoomButton.Click -= OnResetZoomButtonClick;
-        FlipButton.Click -= OnFlipButtonClick;
-        SettingsMenuButton.Click -= OnSettingsMenuButtonClick;
+            PreviousButton.Click -= OnPreviousButtonClick;
+            NextButton.Click -= OnNextButtonClick;
+            RotateRightButton.Click -= OnRotateRightButtonClick;
+            ResetZoomButton.Click -= OnResetZoomButtonClick;
+            _handlersAttached = false;
+        }
+
+        _viewSubscriptions?.Dispose();
+        _viewSubscriptions = null;
         _sizingWhenShown.Dispose();
 
         GC.SuppressFinalize(this);

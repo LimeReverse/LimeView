@@ -1,4 +1,3 @@
-using Avalonia.Threading;
 using PicView.Avalonia.CustomControls;
 using PicView.Avalonia.UI;
 using PicView.Core.DebugTools;
@@ -69,18 +68,9 @@ public static class PlatformActions
     }
 
     /// <summary>
-    /// Opens the About window from <paramref name="window"/> and checks for a newer version there.
+    /// Online update checks are permanently disabled in LimeView.
     /// </summary>
-    public static async ValueTask CheckForUpdates(MainWindow window)
-    {
-        await Dispatcher.UIThread.InvokeAsync(window.MainWindowInitializer.ShowAboutWindow);
-        if (window.ViewModel?.Core.AboutView is not { } aboutView)
-        {
-            return;
-        }
-
-        await aboutView.UpdateCurrentVersion().ConfigureAwait(false);
-    }
+    public static ValueTask CheckForUpdates(MainWindow window) => ValueTask.CompletedTask;
 
     internal static ValueTask OpenWith(IPlatformSpecificService? platform, string? path)
     {

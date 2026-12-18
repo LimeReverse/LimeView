@@ -213,18 +213,35 @@ public static class GetImage
 
     internal static void TransformToSrgbIfNeeded(MagickImage magickImage)
     {
-        if (magickImage.GetColorProfile() is null)
+        if (magickImage.GetColorProfile() is not null)
         {
+            try
+            {
+                magickImage.TransformColorSpace(ColorProfiles.SRGB);
+            }
+            catch (Exception e)
+            {
+                DebugHelper.LogDebug(nameof(GetImage), nameof(TransformToSrgbIfNeeded), e);
+            }
+
             return;
         }
 
-        try
+        // OpenEXR / Radiance HDR store scene-linear light without an ICC profile.
+        // Convert linear color spaces to sRGB so midtones are not crushed/dark when copied to BGRA8888.
+        if (magickImage.Format is MagickFormat.Exr or MagickFormat.Hdr &&
+            magickImage.ColorSpace is not (ColorSpace.sRGB or ColorSpace.Gray))
         {
-            magickImage.TransformColorSpace(ColorProfiles.SRGB);
-        }
-        catch (Exception e)
-        {
-            DebugHelper.LogDebug(nameof(GetImage), nameof(TransformToSrgbIfNeeded), e);
+            try
+            {
+                magickImage.ColorSpace = magickImage.ColorSpace is ColorSpace.LinearGray
+                    ? ColorSpace.Gray
+                    : ColorSpace.sRGB;
+            }
+            catch (Exception e)
+            {
+                DebugHelper.LogDebug(nameof(GetImage), nameof(TransformToSrgbIfNeeded), e);
+            }
         }
     }
     

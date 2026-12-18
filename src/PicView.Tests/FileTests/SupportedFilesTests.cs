@@ -18,4 +18,15 @@ public class SupportedFilesTests
         Assert.Equal(expected, fileName.IsCommon());
         Assert.Equal(expected, new FileInfo(fileName).IsCommon());
     }
+
+    [Theory]
+    [InlineData("environment.exr")]
+    [InlineData("ENVIRONMENT.EXR")]
+    [InlineData("albedo.dds")]
+    [InlineData("NORMAL_BC7.DDS")]
+    public void IsSupported_ExrAndDds_ReturnsTrue(string fileName)
+    {
+        Assert.True(fileName.IsSupported());
+        Assert.True(new FileInfo(fileName).IsSupported());
+    }
 }

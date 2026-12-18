@@ -148,7 +148,7 @@ public class SingleProcessTests : IDisposable
     [Fact]
     public void PipeName_IsThisUsersOwn()
     {
-        Assert.StartsWith("PicView-HandOver-" + Environment.UserName, HandOverPipe.Name);
+        Assert.StartsWith("LimeView-HandOver-" + Environment.UserName, HandOverPipe.Name);
         Assert.StartsWith(HandOverPipe.Name, Path.GetFileName(HandOverPipe.LockFile));
     }
 

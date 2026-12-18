@@ -103,6 +103,17 @@ public static class ImageViewerClickBehavior
         Keybind? currentKeys;
         if (prop.IsMiddleButtonPressed)
         {
+            // Let ZoomPanControl own middle-drag pan and single middle-click reset zoom on the image surface
+            if (vm.WindowTabs.ActiveTab.CurrentValue.CurrentView.Value is NavigableView nav &&
+                nav.ContentPanel.IsPointerOver &&
+                !nav.GalleryView.IsPointerOver &&
+                !nav.BarHost.IsPointerOver &&
+                window.SharedBottomBar is not { IsPointerOver: true } &&
+                window.SharedTitleBar is not { IsPointerOver: true })
+            {
+                return;
+            }
+
             currentKeys = new Keybind(MouseButton.Middle, e.KeyModifiers);
         }
         else if (prop.IsXButton1Pressed)

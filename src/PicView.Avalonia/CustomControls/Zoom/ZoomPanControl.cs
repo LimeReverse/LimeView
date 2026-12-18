@@ -108,6 +108,11 @@ public class ZoomPanControl : Decorator
 
     // Panning State
     private bool _isPanning;
+    private bool _isMiddleButtonDown;
+    private bool _isMiddlePanning;
+    private Point _middlePressPointer;
+    private Point _middlePressTranslate;
+    private const double MiddleDragThreshold = 4.0;
 
     // The crop's pan key, fixed for now
     private const Key PanKey = Key.Space;
@@ -157,6 +162,7 @@ public class ZoomPanControl : Decorator
         AddHandler(PointerPressedEvent, HandleResetZoomOrStartPanning, RoutingStrategies.Tunnel);
         AddHandler(PointerMovedEvent, HandlePanning, RoutingStrategies.Tunnel);
         AddHandler(PointerReleasedEvent, StopPanning, RoutingStrategies.Tunnel);
+        AddHandler(PointerCaptureLostEvent, OnPointerCaptureLost, RoutingStrategies.Tunnel);
 
         if (Host is not ZoomPanHost.Crop || TopLevel.GetTopLevel(this) is not { } topLevel)
         {
@@ -184,6 +190,7 @@ public class ZoomPanControl : Decorator
         RemoveHandler(PointerPressedEvent, HandleResetZoomOrStartPanning);
         RemoveHandler(PointerMovedEvent, HandlePanning);
         RemoveHandler(PointerReleasedEvent, StopPanning);
+        RemoveHandler(PointerCaptureLostEvent, OnPointerCaptureLost);
 
         if (_keyTopLevel is { } topLevel)
         {
@@ -224,7 +231,18 @@ public class ZoomPanControl : Decorator
     internal void OnWindowDeactivated()
     {
         _isPanning = false;
+        _isMiddleButtonDown = false;
+        _isMiddlePanning = false;
         SetSpaceHeld(false);
+        Cursor = null;
+    }
+
+    private void OnPointerCaptureLost(object? sender, PointerCaptureLostEventArgs e)
+    {
+        _isPanning = false;
+        _isMiddleButtonDown = false;
+        _isMiddlePanning = false;
+        Cursor = IsSpaceHeld ? PanCursor : null;
     }
 
     private void SetSpaceHeld(bool held)
@@ -299,7 +317,7 @@ public class ZoomPanControl : Decorator
             return arranged;
         }
 
-        if (!_isPanning)
+        if (!_isPanning && !_isMiddlePanning)
         {
             return base.ArrangeOverride(finalSize);
         }
@@ -497,6 +515,18 @@ public class ZoomPanControl : Decorator
             return;
         }
 
+        var props = e.GetCurrentPoint(this).Properties;
+        if (props.IsMiddleButtonPressed)
+        {
+            _isMiddleButtonDown = true;
+            _isMiddlePanning = false;
+            _middlePressPointer = e.GetPosition(this);
+            _middlePressTranslate = new Point(TranslateX, TranslateY);
+            e.Pointer.Capture(this);
+            e.Handled = true;
+            return;
+        }
+
         var isCrop = Host is ZoomPanHost.Crop;
         if (!isCrop)
         {
@@ -516,7 +546,7 @@ public class ZoomPanControl : Decorator
         }
 
         var p = e.GetPosition(this);
-        if (!StartsPan(Host, e.GetCurrentPoint(this).Properties.IsLeftButtonPressed, Scale, e.KeyModifiers,
+        if (!StartsPan(Host, props.IsLeftButtonPressed, Scale, e.KeyModifiers,
                 IsSpaceHeld, IsAligning, IsUnrestricted))
         {
             return;
@@ -536,7 +566,39 @@ public class ZoomPanControl : Decorator
 
     private void HandlePanning(object? sender, PointerEventArgs e)
     {
-        if (!_isPanning || Child == null)
+        if (Child == null)
+        {
+            return;
+        }
+
+        if (_isMiddleButtonDown)
+        {
+            var mp = e.GetPosition(this);
+            var middleDelta = mp - _middlePressPointer;
+            if (!_isMiddlePanning &&
+                (Math.Abs(middleDelta.X) > MiddleDragThreshold || Math.Abs(middleDelta.Y) > MiddleDragThreshold))
+            {
+                _isMiddlePanning = true;
+                if (CanMiddlePan())
+                {
+                    SetTransitions(false);
+                    Cursor = PanCursor;
+                }
+            }
+
+            if (_isMiddlePanning && CanMiddlePan())
+            {
+                TranslateX = _middlePressTranslate.X + middleDelta.X;
+                TranslateY = _middlePressTranslate.Y + middleDelta.Y;
+                ConstrainTranslationToBounds();
+                UpdateChildTransform();
+            }
+
+            e.Handled = true;
+            return;
+        }
+
+        if (!_isPanning)
         {
             return;
         }
@@ -597,8 +659,31 @@ public class ZoomPanControl : Decorator
         return modifiers != KeyModifiers.Shift;
     }
 
+    private bool CanMiddlePan()
+    {
+        var isZoomedIn = Math.Abs(Scale) > 1.0001;
+        return isZoomedIn || (IsUnrestricted && Host is not ZoomPanHost.Crop);
+    }
+
     private void StopPanning(object? sender, PointerReleasedEventArgs e)
     {
+        if (_isMiddleButtonDown && e.InitialPressMouseButton == MouseButton.Middle)
+        {
+            var wasMiddlePanning = _isMiddlePanning;
+            _isMiddleButtonDown = false;
+            _isMiddlePanning = false;
+            Cursor = IsSpaceHeld ? PanCursor : null;
+            e.Pointer.Capture(null);
+            e.Handled = true;
+
+            if (!wasMiddlePanning && Host is not ZoomPanHost.Crop)
+            {
+                ResetZoom(Settings.Zoom.IsZoomAnimated);
+            }
+
+            return;
+        }
+
         if (!_isPanning)
         {
             return;

@@ -21,6 +21,15 @@
                                        Mode=OneWay}" />
         </StackPanel>
 
+        <Border Classes="searchBorder" ui:SearchProperties.Key="ScrollToZoom">
+            <customControls:TextToggleButton
+                Classes="MenuItemHover settingsToggleButton"
+                IsChecked="{CompiledBinding SettingsViewModel.IsScrollToZoomEnabled.Value}"
+                Text="{CompiledBinding Translation.ScrollToZoom.Value,
+                                       Mode=OneWay}"
+                x:Name="ScrollToZoomToggleButton" />
+        </Border>
+
         <Border Classes="searchBorder" ui:SearchProperties.Key="DoubleClick">
             <StackPanel>
                 <TextBlock

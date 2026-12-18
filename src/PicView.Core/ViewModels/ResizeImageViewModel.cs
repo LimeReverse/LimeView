@@ -286,7 +286,7 @@ public class ResizeImageViewModel : IDisposable
         }
 
         var fileInfo = tab.FileInfo.CurrentValue;
-        var suggested = fileInfo?.FullName ?? "PicView" + PngExtension;
+        var suggested = fileInfo?.FullName ?? "LimeView" + PngExtension;
         var ext = GetSelectedFileExtension(fileInfo?.Extension ?? PngExtension, ref suggested);
 
         var picked = await PickFileAction(suggested, ext).ConfigureAwait(false);

@@ -10,11 +10,11 @@
     <ApplicationIcon>icon.ico</ApplicationIcon>
     <Platforms>x64;arm64</Platforms>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Product>PicView</Product>
-    <Company>Ruben Hyldgaard Negendahl</Company>
-    <Authors>Ruben Hyldgaard Negendahl</Authors>
-    <Copyright>© Ruben Hyldgaard Negendahl</Copyright>
-    <AssemblyName>PicView</AssemblyName>
+    <Product>LimeView</Product>
+    <Company>Lime</Company>
+    <Authors>Lime</Authors>
+    <Copyright>© Lime</Copyright>
+    <AssemblyName>LimeView</AssemblyName>
     <StartupObject>PicView.Avalonia.Win32.Program</StartupObject>
       
     <LangVersion>preview</LangVersion>
@@ -113,7 +113,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <None Update="PicView.exe.manifest">
+	  <None Update="LimeView.exe.manifest">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>
 	</ItemGroup>

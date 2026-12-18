@@ -13,7 +13,7 @@ public static class ConfigFolders
     private static string _defaultLocalDirectory = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Config");
 
     private static string _defaultRoamingDirectory = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Ruben2776", "PicView", "Config");
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LimeReverse", "LimeView", "Config");
 
     private static readonly Lock ResolveLock = new();
     private static volatile string? _current;

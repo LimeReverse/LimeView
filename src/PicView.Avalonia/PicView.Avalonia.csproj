@@ -4,8 +4,8 @@
         <Nullable>enable</Nullable>
         <LangVersion>preview</LangVersion>
         <ImplicitUsings>enable</ImplicitUsings>
-        <Company>Ruben Hyldgaard Negendahl</Company>
-        <Product>PicView</Product>
+        <Company>Lime</Company>
+        <Product>LimeView</Product>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <Platforms>x64;arm64</Platforms>
 

@@ -346,7 +346,7 @@ public class FileSavingServiceTests : IDisposable
     [Theory]
     [InlineData("Clipboard image", "Clipboard image 2026-10-17 230047.png")]
     [InlineData("a/b:c*?", "abc 2026-10-17 230047.png")]
-    [InlineData("", "PicView 2026-10-17 230047.png")]
+    [InlineData("", "LimeView 2026-10-17 230047.png")]
     public void GetSuggestedFileName_NotAFile_UsesTitleAndDate(string title, string expected)
     {
         var tab = new TabViewModel(null!);

@@ -34,28 +34,24 @@ public class UpdateManagerTests
         Assert.False(dummyPlatformUpdate.HandlePlatformUpdateCalled);
     }
 
-    // ForceUpdate exists only in Debug builds
+    // Online updates are permanently disabled in LimeView.
 #if DEBUG
     [Fact]
-    public async Task UpdateCurrentVersion_WhenVersionIsOld_ReturnsTrue()
+    public async Task UpdateCurrentVersion_WhenVersionIsOld_ReturnsFalseOffline()
     {
-        // Set ForceUpdate to true to simulate an old version (3.0.0.3)
         UpdateManager.ForceUpdate = true;
 
         try
         {
             var dummyPlatformUpdate = new DummyPlatformUpdate();
 
-            // Act
             var result = await UpdateManager.UpdateCurrentVersion(dummyPlatformUpdate);
 
-            // Assert
-            Assert.True(result);
-            Assert.True(dummyPlatformUpdate.HandlePlatformUpdateCalled);
+            Assert.False(result);
+            Assert.False(dummyPlatformUpdate.HandlePlatformUpdateCalled);
         }
         finally
         {
-            // Reset to prevent affecting other tests
             UpdateManager.ForceUpdate = false;
         }
     }

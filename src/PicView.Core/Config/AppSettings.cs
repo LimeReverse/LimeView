@@ -248,7 +248,7 @@ public class Theme
     /// <summary>
     /// Represents the color theme configuration setting, which determines the accent and primary colors used in the application.
     /// </summary>
-    public int ColorTheme { get; set; } = 4;
+    public int ColorTheme { get; set; } = 0;
 
     /// <summary>
     /// Whether the color theme is matched to the system accent color on every start. Turned on for a first run and a
@@ -435,6 +435,11 @@ public class Zoom
     /// A property that determines whether scrolling functionality is enabled for images. Does not work for zoom operations.
     /// </summary>
     public bool ScrollEnabled { get; set; } = false;
+
+    /// <summary>
+    /// Determines whether the plain mouse wheel zooms (with Ctrl+wheel navigating) or navigates (with Ctrl+wheel zooming).
+    /// </summary>
+    public bool ScrollToZoom { get; set; } = true;
 
     /// <summary>
     /// Indicates whether a touchpad is being used for interaction.

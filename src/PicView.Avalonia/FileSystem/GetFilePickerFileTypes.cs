@@ -94,4 +94,18 @@ public static class GetFilePickerFileTypes
         AppleUniformTypeIdentifiers = ["public.heif"],
         MimeTypes = ["image/heif"]
     };
+
+    public static FilePickerFileType ExrFileType { get; } = new(".exr")
+    {
+        Patterns = ["*.exr"],
+        AppleUniformTypeIdentifiers = ["com.ilm.openexr-image"],
+        MimeTypes = ["image/x-exr"]
+    };
+
+    public static FilePickerFileType DdsFileType { get; } = new(".dds")
+    {
+        Patterns = ["*.dds"],
+        AppleUniformTypeIdentifiers = ["com.microsoft.dds"],
+        MimeTypes = ["image/vnd-ms.dds"]
+    };
 }

@@ -6,7 +6,6 @@ using PicView.Core.Extensions;
 using PicView.Core.Localization;
 using PicView.Core.Metadata;
 using PicView.Core.Models;
-using PicView.Core.ProcessHandling;
 using PicView.Core.Sizing;
 using PicView.Core.Titles;
 using R3;
@@ -563,8 +562,8 @@ public class ExifViewModel : IDisposable
         }
     }
 
-    public void OpenGoogleMaps(Unit unit) => ProcessHelper.OpenLink(GoogleLink.CurrentValue);
-    public void OpenBingMaps(Unit unit) => ProcessHelper.OpenLink(BingLink.CurrentValue);
+    public void OpenGoogleMaps(Unit unit) { }
+    public void OpenBingMaps(Unit unit) { }
 
     private async Task SetRating(FileInfo fileInfo, ushort rating)
     {

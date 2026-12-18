@@ -110,6 +110,7 @@ public class ImageSizeReaderTests : IDisposable
     [InlineData(MagickFormat.Psb, "image.psb")]
     [InlineData(MagickFormat.Qoi, "image.qoi")]
     [InlineData(MagickFormat.Dds, "image.dds")]
+    [InlineData(MagickFormat.Exr, "image.exr")]
     public void TryReadHeader_FixedHeaderFormat_AgreesWithTheMagickPing(MagickFormat format, string fileName)
     {
         var path = Write(format, fileName);
@@ -365,6 +366,30 @@ public class ImageSizeReaderTests : IDisposable
 
         Assert.False(ImageSizeReader.TryReadHeader(path, out _));
         Assert.Equal(default, ImageSizeReader.Read(path));
+    }
+
+    [Fact]
+    public void TryReadHeader_ExrSyntheticHeader_ReadsDataWindowDimensions()
+    {
+        var path = Path.Combine(_directory, "synthetic.exr");
+        using var ms = new MemoryStream();
+        using var bw = new BinaryWriter(ms, Encoding.ASCII, leaveOpen: true);
+        // Magic + version 2
+        bw.Write((ReadOnlySpan<byte>)[0x76, 0x2F, 0x31, 0x01, 0x02, 0x00, 0x00, 0x00]);
+        // dataWindow attribute (box2i): [10..46] x [20..42] => 37 x 23
+        bw.Write(Encoding.ASCII.GetBytes("dataWindow\0"));
+        bw.Write(Encoding.ASCII.GetBytes("box2i\0"));
+        bw.Write(16);
+        bw.Write(10);
+        bw.Write(20);
+        bw.Write(10 + (int)Width - 1);
+        bw.Write(20 + (int)Height - 1);
+        // End of header
+        bw.Write((byte)0);
+        File.WriteAllBytes(path, ms.ToArray());
+
+        Assert.True(ImageSizeReader.TryReadHeader(path, out var size));
+        Assert.Equal(new ImageSize(Width, Height), size);
     }
 
     public void Dispose()

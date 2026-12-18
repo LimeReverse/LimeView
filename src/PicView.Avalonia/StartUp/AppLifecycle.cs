@@ -306,7 +306,7 @@ public sealed class AppLifecycle
         ResourceLimits.LimitMemory(new Percentage(80));
         GCSettings.LatencyMode = GCLatencyMode.LowLatency;
         var loading = _sharedFiles.LoadAsync();
-        Dispatcher.UIThread.Post(() => Application.Current.Name = "PicView", DispatcherPriority.Background);
+        Dispatcher.UIThread.Post(() => Application.Current.Name = "LimeView", DispatcherPriority.Background);
 
         await Task.WhenAll(settingUp, loading).ConfigureAwait(true);
     }

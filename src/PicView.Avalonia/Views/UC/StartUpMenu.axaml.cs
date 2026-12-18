@@ -224,7 +224,7 @@ public partial class StartUpMenu : UserControl
         void ShowIcon()
         {
             if (this.TryFindResource("LogoImage", Application.Current.RequestedThemeVariant, out var icon))
-                Logo.Source = icon as DrawingImage;
+                Logo.Source = icon as IImage;
             LogoViewbox.Width = logoWidth;
             Buttons.Margin = new Thickness(0, 0, 0, bottomMargin);
             Buttons.VerticalAlignment = VerticalAlignment.Bottom;
@@ -233,7 +233,7 @@ public partial class StartUpMenu : UserControl
         void ShowFullLogo()
         {
             if (this.TryFindResource("LogoFullImage", Application.Current.RequestedThemeVariant, out var logo))
-                Logo.Source = logo as DrawingImage;
+                Logo.Source = logo as IImage;
             LogoViewbox.Width = double.NaN;
             if (fillsScreen)
             {

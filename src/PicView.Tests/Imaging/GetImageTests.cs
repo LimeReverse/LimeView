@@ -547,6 +547,25 @@ public class GetImageTests : IDisposable
         AssertColor(actual, 0.5, 0.75, Blue);
     }
 
+    [AvaloniaTheory]
+    [InlineData("dds", MagickFormat.Dds)]
+    [InlineData("exr", MagickFormat.Exr)]
+    public async Task GetNonStandardBitmapAsync_ExrAndDds_DecodesCleanly(string extension, MagickFormat format)
+    {
+        var path = Path.Combine(_directory, $"sample.{extension}");
+        using (var source = CreateSplitImage(32, 24, Red, Blue))
+        {
+            source.Write(path, format);
+        }
+
+        using var actual = await GetImage.GetNonStandardBitmapAsync(new FileInfo(path));
+
+        Assert.NotNull(actual);
+        Assert.Equal(new PixelSize(32, 24), actual.PixelSize);
+        AssertColor(actual, 0.25, 0.5, Red);
+        AssertColor(actual, 0.75, 0.5, Blue);
+    }
+
     [AvaloniaFact]
     public void GetReadyMade_TurnedJpegWithExifThumbnail_GivesTheThumbnailUpright()
     {

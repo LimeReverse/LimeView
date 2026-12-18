@@ -1,12 +1,12 @@
-name: Build PicView Win32
+name: Build LimeView Win64
 
 on:
   push:
     branches:
-      - dev
+      - lime
   pull_request:
     branches:
-      - dev
+      - lime
   workflow_dispatch:
 
 jobs:
@@ -14,134 +14,36 @@ jobs:
     runs-on: windows-latest
 
     steps:
-      # Step 1: Checkout the code
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      # Step 2: Setup .NET 11 SDK
       - name: Setup .NET 11 SDK
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '11.x'
 
-      # Step 3: Get version from Directory.Build.props using PowerShell
       - name: Get version from Directory.Build.props
         id: get-version
+        shell: pwsh
         run: pwsh -File "${{ github.workspace }}/Build/Get-VersionInfo.ps1"
 
-      # Step 3.1: Restore or build picview-ffmpeg, the statically-linked FFmpeg used
-      # for motion photo playback. Outputs are cached; a full build takes roughly ten
-      # minutes, cache hits are instant.
-      - name: Cache picview-ffmpeg (win-x64)
-        id: cache-ffmpeg-win-x64
-        uses: actions/cache@v6
-        with:
-          path: Build/ffmpeg-native/win-x64
-          key: picview-ffmpeg-win-x64-${{ hashFiles('Build/Build-FFmpegNative.ps1', 'Build/ffmpeg/**', 'Native/ffmpeg/**') }}
+      - name: Run unit tests
+        shell: pwsh
+        run: dotnet test "${{ github.workspace }}/src/PicView.Tests/PicView.Tests.csproj" -c Release --verbosity normal
 
-      - name: Cache picview-ffmpeg (win-arm64)
-        id: cache-ffmpeg-win-arm64
-        uses: actions/cache@v6
-        with:
-          path: Build/ffmpeg-native/win-arm64
-          key: picview-ffmpeg-win-arm64-${{ hashFiles('Build/Build-FFmpegNative.ps1', 'Build/ffmpeg/**', 'Native/ffmpeg/**') }}
-
-      - name: Setup zig
-        if: steps.cache-ffmpeg-win-x64.outputs.cache-hit != 'true' || steps.cache-ffmpeg-win-arm64.outputs.cache-hit != 'true'
-        uses: goto-bus-stop/setup-zig@v2
-        with:
-          version: 0.15.1
-
-      - name: Build picview-ffmpeg (Windows)
-        if: steps.cache-ffmpeg-win-x64.outputs.cache-hit != 'true' || steps.cache-ffmpeg-win-arm64.outputs.cache-hit != 'true'
+      - name: Publish LimeView (win-x64)
         shell: pwsh
         run: |
-          # FFmpeg build toolchain inside the preinstalled MSYS2
-          & C:\msys64\usr\bin\pacman.exe -Sy --noconfirm --needed base-devel mingw-w64-x86_64-gcc mingw-w64-x86_64-nasm mingw-w64-x86_64-meson mingw-w64-x86_64-ninja mingw-w64-x86_64-pkgconf diffutils tar
+          $outDir = "${{ github.workspace }}\Build\LimeView-win-x64"
+          pwsh -File "${{ github.workspace }}\Build\Build Avalonia.Win32.ps1" -Platform "x64" -outputPath $outDir
+          if (-not (Test-Path "$outDir\LimeView.exe")) {
+            throw "Expected LimeView.exe not found in $outDir"
+          }
+          Compress-Archive -Path "$outDir\*" -DestinationPath "${{ github.workspace }}\Build\LimeView-win-x64.zip" -Force
 
-          $targets = @()
-          if ('${{ steps.cache-ffmpeg-win-x64.outputs.cache-hit }}' -ne 'true') { $targets += 'win-x64' }
-          if ('${{ steps.cache-ffmpeg-win-arm64.outputs.cache-hit }}' -ne 'true') { $targets += 'win-arm64' }
-          & "${{ github.workspace }}\Build\Build-FFmpegNative.ps1" -Targets $targets
-      
-      # Step 4 (x64): Publish x64 version
-      - name: Publish x64 version
-        run: |
-          pwsh -File "${{ github.workspace }}\Build\Build Avalonia.Win32.ps1" -Platform "x64" -outputPath "${{ github.workspace }}\Build\PicView-v${{steps.get-version.outputs.version}}-win-x64"
-        shell: pwsh
-
-      # Step 5 (x64): Upload the x64 zip file as an artifact
-      - name: Upload the x64 artifact
+      - name: Upload LimeView-win-x64.zip artifact
         uses: actions/upload-artifact@v4
         with:
-          name: PicView-v${{steps.get-version.outputs.version}}-win-x64
-          path: ${{ github.workspace }}/Build/PicView-v${{steps.get-version.outputs.version}}-win-x64/
-          retention-days: 14
-
-      # Step 6 (x64): Install Inno Setup
-      - name: Install Inno Setup
-        run: |
-          choco install innosetup -y
-      
-      # Step 7 (x64): Compile .ISS to .EXE Installer for x64
-      - name: Compile .ISS to .EXE Installer (x64)
-        run: |
-          New-Item -Path "${{ github.workspace }}\Build\install" -ItemType Directory -Force
-          
-          & 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe' `
-            /O+ `
-            /DMyAppVersion="${{steps.get-version.outputs.clean-version}}" `
-            /DMyAppOutputDir="${{ github.workspace }}\Build\install" `
-            /DMyFileSource="${{ github.workspace }}\Build\PicView-v${{steps.get-version.outputs.version}}-win-x64" `
-            /DMyAppOutputName="PicView-v${{steps.get-version.outputs.version}}-win-x64" `
-            /DLicenseFile="${{ github.workspace }}\src\PicView.Core\Licenses\LICENSE.txt" `
-            /DAppIcon="${{ github.workspace }}\src\PicView.Avalonia.Win32\icon.ico" `
-            /DVersionInfoVersion="${{steps.get-version.outputs.clean-version}}" `
-            "${{ github.workspace }}\Build\install.iss"
-        shell: pwsh
-
-      # Step 8 (x64): Upload Inno Setup Installer for x64 as an artifact
-      - name: Upload Inno Setup Installer (x64)
-        uses: actions/upload-artifact@v4
-        with:
-          name: PicView-${{steps.get-version.outputs.version}}-installer-x64
-          path: ${{ github.workspace }}\Build\install\PicView-v${{steps.get-version.outputs.version}}-win-x64.exe
-          retention-days: 14
-
-      # Step 9 (arm64): Publish arm64 version
-      - name: Publish arm64 version
-        run: |
-          pwsh -File "${{ github.workspace }}\Build\Build Avalonia.Win32.ps1" -Platform "arm64" -outputPath "${{ github.workspace }}\Build\PicView-v${{steps.get-version.outputs.version}}-win-arm64"
-        shell: pwsh
-
-      # Step 10 (arm64): Upload the arm64 zip file as an artifact
-      - name: Upload the arm64 artifact
-        uses: actions/upload-artifact@v6
-        with:
-          name: PicView-v${{steps.get-version.outputs.version}}-win-arm64
-          path: ${{ github.workspace }}/Build/PicView-v${{steps.get-version.outputs.version}}-win-arm64/
-          retention-days: 14
-
-      # Step 11 (arm64): Compile .ISS to .EXE Installer for arm64
-      - name: Compile .ISS to .EXE Installer (arm64)
-        run: |
-          
-          & 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe' `
-            /O+ `
-            /DMyAppVersion="${{steps.get-version.outputs.clean-version}}" `
-            /DMyAppOutputDir="${{ github.workspace }}\Build\install" `
-            /DMyFileSource="${{ github.workspace }}\Build\PicView-v${{steps.get-version.outputs.version}}-win-arm64" `
-            /DMyAppOutputName="PicView-v${{steps.get-version.outputs.version}}-win-arm64" `
-            /DLicenseFile="${{ github.workspace }}\src\PicView.Core\Licenses\LICENSE.txt" `
-            /DAppIcon="${{ github.workspace }}\src\PicView.Avalonia.Win32\icon.ico" `
-            /DVersionInfoVersion="${{steps.get-version.outputs.clean-version}}" `
-            "${{ github.workspace }}\Build\install.iss"
-        shell: pwsh
-
-      # Step 12 (arm64): Upload Inno Setup Installer for arm64 as an artifact
-      - name: Upload Inno Setup Installer (arm64)
-        uses: actions/upload-artifact@v7
-        with:
-          name: PicView-${{steps.get-version.outputs.version}}-installer-arm64
-          path: ${{ github.workspace }}\Build\install\PicView-v${{steps.get-version.outputs.version}}-win-arm64.exe
+          name: LimeView-win-x64
+          path: ${{ github.workspace }}/Build/LimeView-win-x64.zip
           retention-days: 14

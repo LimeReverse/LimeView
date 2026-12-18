@@ -389,6 +389,42 @@ public class KeybindRouterTests
         Assert.False(used);
     }
 
+    [Fact]
+    public async Task Wheel_WithScrollToZoomDisabled_SwapsZoomAndNavigation()
+    {
+        Settings.Zoom.ScrollToZoom = false;
+        _keymap = Keymap.Empty
+            .Assign(new Keybind(MouseButton.WheelUp), Actions.ZoomIn)
+            .Assign(new Keybind(MouseButton.WheelDown), Actions.ZoomOut)
+            .Assign(new Keybind(MouseButton.WheelUp, KeyModifiers.Control), Actions.Prev)
+            .Assign(new Keybind(MouseButton.WheelDown, KeyModifiers.Control), Actions.Next);
+        var viewer = new FakeViewer();
+
+        await Router().WheelAsync(new Keybind(MouseButton.WheelDown), false, new Point(10, 20), viewer);
+        await Router().WheelAsync(new Keybind(MouseButton.WheelUp, KeyModifiers.Control), false, new Point(10, 20), viewer);
+
+        Assert.Equal([Actions.Next], _calls);
+        Assert.Equal(["ZoomAt(in, 10, 20)"], viewer.Calls);
+    }
+
+    [Fact]
+    public async Task Wheel_WithScrollToZoomEnabled_ZoomsPlainAndNavigatesWithCtrl()
+    {
+        Settings.Zoom.ScrollToZoom = true;
+        _keymap = Keymap.Empty
+            .Assign(new Keybind(MouseButton.WheelUp), Actions.Prev)
+            .Assign(new Keybind(MouseButton.WheelDown), Actions.Next)
+            .Assign(new Keybind(MouseButton.WheelUp, KeyModifiers.Control), Actions.ZoomIn)
+            .Assign(new Keybind(MouseButton.WheelDown, KeyModifiers.Control), Actions.ZoomOut);
+        var viewer = new FakeViewer();
+
+        await Router().WheelAsync(new Keybind(MouseButton.WheelUp), false, new Point(10, 20), viewer);
+        await Router().WheelAsync(new Keybind(MouseButton.WheelDown, KeyModifiers.Control), false, new Point(10, 20), viewer);
+
+        Assert.Equal(["ZoomAt(in, 10, 20)"], viewer.Calls);
+        Assert.Equal([Actions.Next], _calls);
+    }
+
     private KeybindRouter Router() =>
         new(() => _vm, () => _state, () => _keymap, _ => NoContextualActions.Instance, () => _secondaryWindow);
 

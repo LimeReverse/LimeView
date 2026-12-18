@@ -53,6 +53,11 @@ public static partial class ImageSizeReader
             return TryReadDds(header, out size);
         }
 
+        if (header.StartsWith(ExrSignature))
+        {
+            return TryReadExr(handle, out size);
+        }
+
         if (header.StartsWith(JpegSignature))
         {
             return TryReadJpeg(handle, upright, out size);
@@ -524,6 +529,99 @@ public static partial class ImageSizeReader
         size = new ImageSize(BinaryPrimitives.ReadUInt32BigEndian(header[4..]),
             BinaryPrimitives.ReadUInt32BigEndian(header[8..]));
         return true;
+    }
+
+    private static ReadOnlySpan<byte> ExrSignature => [0x76, 0x2F, 0x31, 0x01];
+
+    /// <summary>
+    /// Reads the pixel dimensions from an OpenEXR header's <c>dataWindow</c> (<c>box2i</c>) attribute.
+    /// </summary>
+    private static bool TryReadExr(SafeFileHandle handle, out ImageSize size)
+    {
+        size = default;
+        const int maxHeaderBytes = 64 * 1024;
+        Span<byte> buffer = stackalloc byte[4096];
+        var read = ReadUpTo(handle, 0, buffer);
+        if (read < 9)
+        {
+            return false;
+        }
+
+        // Bytes 0..3: magic (0x76 0x2F 0x31 0x01); bytes 4..7: version + flags; attributes start at offset 8.
+        // Multi-part EXR files have flag bit 12 (0x1000); still scan the first part's header cleanly.
+        long offset = 8;
+        var remaining = maxHeaderBytes;
+        while (remaining > 0)
+        {
+            if (offset >= read)
+            {
+                // Keep header scanning bounded and allocation-free; fall back to ImageMagick for unusually large headers
+                return false;
+            }
+
+            // Null terminator marks end of header attributes
+            if (buffer[(int)offset] == 0)
+            {
+                return false;
+            }
+
+            var nameEnd = buffer[(int)offset..read].IndexOf((byte)0);
+            if (nameEnd < 0)
+            {
+                return false;
+            }
+
+            var name = buffer.Slice((int)offset, nameEnd);
+            var typeStart = (int)offset + nameEnd + 1;
+            if (typeStart >= read)
+            {
+                return false;
+            }
+
+            var typeEnd = buffer[typeStart..read].IndexOf((byte)0);
+            if (typeEnd < 0)
+            {
+                return false;
+            }
+
+            var type = buffer.Slice(typeStart, typeEnd);
+            var sizeOffset = typeStart + typeEnd + 1;
+            if (sizeOffset + 4 > read)
+            {
+                return false;
+            }
+
+            var attrSize = BinaryPrimitives.ReadInt32LittleEndian(buffer[sizeOffset..]);
+            var valueOffset = sizeOffset + 4;
+            if (attrSize < 0 || valueOffset + attrSize > read)
+            {
+                return false;
+            }
+
+            if (name.SequenceEqual("dataWindow"u8) && type.SequenceEqual("box2i"u8) && attrSize == 16)
+            {
+                var xMin = BinaryPrimitives.ReadInt32LittleEndian(buffer[valueOffset..]);
+                var yMin = BinaryPrimitives.ReadInt32LittleEndian(buffer[(valueOffset + 4)..]);
+                var xMax = BinaryPrimitives.ReadInt32LittleEndian(buffer[(valueOffset + 8)..]);
+                var yMax = BinaryPrimitives.ReadInt32LittleEndian(buffer[(valueOffset + 12)..]);
+
+                var width = (long)xMax - xMin + 1;
+                var height = (long)yMax - yMin + 1;
+                if (width <= 0 || height <= 0 || width > uint.MaxValue || height > uint.MaxValue)
+                {
+                    return false;
+                }
+
+                size = new ImageSize((uint)width, (uint)height);
+                return true;
+            }
+
+            var nextOffset = (long)valueOffset + attrSize;
+            remaining -= (int)(nextOffset - offset);
+            offset = nextOffset;
+        }
+
+        return false;
     }
 
     /// <summary>

@@ -42,6 +42,7 @@ public class DefaultKeybindingsContractTests
             name => Assert.True(KeybindCategoryDefinition.IsContextualAction(name), name));
     }
 
+#if MACOS
     [Theory]
     [InlineData(-1.0, "Next")]
     [InlineData(1.0, "Prev")]
@@ -52,6 +53,38 @@ public class DefaultKeybindingsContractTests
         Assert.Equal(KeymapResolution.Action(expectedAction),
             keymap.Resolve(Keybind.FromWheel(deltaY, KeyModifiers.None)));
     }
+#else
+    [Theory]
+    [InlineData(1.0, "ZoomIn")]
+    [InlineData(-1.0, "ZoomOut")]
+    public void DefaultKeybindings_WheelWithoutModifiers_Zooms(double deltaY, string expectedAction)
+    {
+        var keymap = Keymap.FromJson(null, DefaultKeybindings);
+
+        Assert.Equal(KeymapResolution.Action(expectedAction),
+            keymap.Resolve(Keybind.FromWheel(deltaY, KeyModifiers.None)));
+    }
+
+    [Theory]
+    [InlineData(1.0, "Prev")]
+    [InlineData(-1.0, "Next")]
+    public void DefaultKeybindings_CtrlWheel_Navigates(double deltaY, string expectedAction)
+    {
+        var keymap = Keymap.FromJson(null, DefaultKeybindings);
+
+        Assert.Equal(KeymapResolution.Action(expectedAction),
+            keymap.Resolve(Keybind.FromWheel(deltaY, KeyModifiers.Control)));
+    }
+
+    [Fact]
+    public void DefaultKeybindings_CtrlM_TogglesTopMost()
+    {
+        var keymap = Keymap.FromJson(null, DefaultKeybindings);
+
+        Assert.Equal(KeymapResolution.Action(Actions.SetTopMost),
+            keymap.Resolve(new Keybind(Key.M, KeyModifiers.Control)));
+    }
+#endif
 
     [Theory]
     [InlineData(Key.Up, "Up", "RotateRight")]

@@ -159,7 +159,9 @@ public sealed class KeybindRouter
         }
 
         var isTouchPad = isTouch || Settings.Zoom.IsUsingTouchPad;
-        var ordinary = await InputDispatch.DispatchAsync(keybind, state, _keymap(), ContextualActions(vm)).ConfigureAwait(true);
+        var keymap = _keymap();
+        var effectiveKeybind = ApplyScrollToZoomPreference(keybind, keymap);
+        var ordinary = await InputDispatch.DispatchAsync(effectiveKeybind, state, keymap, ContextualActions(vm)).ConfigureAwait(true);
         switch (ordinary.Value)
         {
             case Actions.ZoomIn or Actions.ZoomOut:
@@ -175,6 +177,39 @@ public sealed class KeybindRouter
         }
 
         return true;
+    }
+
+    private static Keybind ApplyScrollToZoomPreference(Keybind keybind, Keymap keymap)
+    {
+        if (keybind.MouseButton is not (MouseButton.WheelUp or MouseButton.WheelDown) ||
+            keybind.Modifiers is not (KeyModifiers.None or KeyModifiers.Control))
+        {
+            return keybind;
+        }
+
+        var plain = keybind with { Modifiers = KeyModifiers.None };
+        var withCtrl = keybind with { Modifiers = KeyModifiers.Control };
+
+        var plainAction = keymap.Resolve(plain).Value;
+        var ctrlAction = keymap.Resolve(withCtrl).Value;
+
+        var plainIsZoom = plainAction is Actions.ZoomIn or Actions.ZoomOut;
+        var plainIsNav = plainAction is Actions.Prev or Actions.Next;
+        var ctrlIsZoom = ctrlAction is Actions.ZoomIn or Actions.ZoomOut;
+        var ctrlIsNav = ctrlAction is Actions.Prev or Actions.Next;
+
+        var scrollToZoom = Settings.Zoom.ScrollToZoom;
+        if (scrollToZoom && plainIsNav && ctrlIsZoom)
+        {
+            return keybind with { Modifiers = keybind.Modifiers ^ KeyModifiers.Control };
+        }
+
+        if (!scrollToZoom && plainIsZoom && ctrlIsNav)
+        {
+            return keybind with { Modifiers = keybind.Modifiers ^ KeyModifiers.Control };
+        }
+
+        return keybind;
     }
 
     /// <summary>

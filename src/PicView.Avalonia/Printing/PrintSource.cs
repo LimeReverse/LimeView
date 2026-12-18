@@ -81,7 +81,7 @@ internal sealed class PrintSource : IDisposable
             var image = SKImage.FromPixelCopy(pixels.Info, pixels.GetPixels(), pixels.RowBytes);
             var title = tab.FileInfo.CurrentValue?.Name ?? tab.Titles.TabTitle;
             return new PrintSource(image, tab.Orientation.Current.CurrentValue,
-                string.IsNullOrWhiteSpace(title) ? "PicView" : title);
+                string.IsNullOrWhiteSpace(title) ? "LimeView" : title);
         }
         finally
         {

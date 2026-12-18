@@ -1210,36 +1210,6 @@
                                     <Path Classes="CopyPath Xl" />
                                 </customControls:CopyButton>
                             </StackPanel>
-
-                            <!--  Map link buttons  -->
-                            <StackPanel Margin="0,5" Orientation="Horizontal">
-                                <Button
-                                    Classes="ToolButtonHover ToolWindowBorderStyle"
-                                    Command="{CompiledBinding Exif.OpenGoogleLinkCommand,
-                                                              Mode=OneWay}"
-                                    Margin="117,0,15,0"
-                                    x:Name="GoogleLinkButton">
-                                    <Path
-                                        Data="{StaticResource GoogleGeometry}"
-                                        Fill="{DynamicResource MainTextColor}"
-                                        Height="20"
-                                        Stretch="Fill"
-                                        Width="20" />
-                                </Button>
-                                <Button
-                                    Classes="ToolButtonHover ToolWindowBorderStyle"
-                                    Command="{CompiledBinding Exif.OpenBingLinkCommand,
-                                                              Mode=OneWay}"
-                                    x:Name="BingLinkButton">
-                                    <Path
-                                        Data="{StaticResource BingGeometry}"
-                                        Fill="{DynamicResource MainTextColor}"
-                                        Height="20"
-                                        Stretch="Fill"
-                                        Width="20" />
-                                </Button>
-
-                            </StackPanel>
                         </WrapPanel>
 
                     </StackPanel>

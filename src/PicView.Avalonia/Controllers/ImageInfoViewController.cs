@@ -71,8 +71,6 @@ public class ImageInfoViewController(ImageInfoView view) : IDisposable
                             view.DirectoryNameTextBox.Text = directoryName;
                         }
                         view.FileSizeBox.Text = model.FileInfo is { Exists: true } file ? file.Length.GetReadableFileSize() : null;
-                        view.GoogleLinkButton.IsEnabled = !string.IsNullOrWhiteSpace(vm.Exif?.GoogleLink?.CurrentValue);
-                        view.BingLinkButton.IsEnabled = !string.IsNullOrWhiteSpace(vm.Exif?.BingLink?.CurrentValue);
                     });
                 }, DebugHelper.LogError(nameof(ImageInfoViewController), nameof(TabViewModel.Shown)))
                 .AddTo(ref _disposables);

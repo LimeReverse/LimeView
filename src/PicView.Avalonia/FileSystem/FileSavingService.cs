@@ -98,7 +98,7 @@ public class FileSavingService(ISavePathPicker pathPicker, ShownFileWriter write
             .Where(c => !char.IsControl(c) && Array.IndexOf(InvalidFileNameChars, c) < 0)).Trim();
         if (string.IsNullOrEmpty(title))
         {
-            title = "PicView";
+            title = "LimeView";
         }
 
         return $"{title} {now:yyyy-MM-dd HHmmss}{PngExtension}";

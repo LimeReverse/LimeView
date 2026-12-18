@@ -67,7 +67,7 @@ public class FilePickerService(IStorageProvider? storageProvider = null) : ISave
 
             var options = new FilePickerOpenOptions
             {
-                Title = $"{TranslationManager.Translation.OpenFileDialog} - PicView",
+                Title = $"{TranslationManager.Translation.OpenFileDialog} - LimeView",
                 AllowMultiple = allowMultiple,
                 FileTypeFilter = [
                     GetFilePickerFileTypes.AllFileType,
@@ -82,6 +82,8 @@ public class FilePickerService(IStorageProvider? storageProvider = null) : ISave
                     GetFilePickerFileTypes.HeicFileType,
                     GetFilePickerFileTypes.HeifFileType,
                     GetFilePickerFileTypes.SvgFileType,
+                    GetFilePickerFileTypes.ExrFileType,
+                    GetFilePickerFileTypes.DdsFileType,
                     GetFilePickerFileTypes.ArchiveFileType]
             };
 
