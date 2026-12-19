@@ -1,4 +1,5 @@
 <customControls:MainWindow
+    CanResize="True"
     MaxHeight="{CompiledBinding WindowMaxHeight.Value}"
     MaxWidth="{CompiledBinding WindowMaxWidth.Value}"
     MinHeight="{CompiledBinding WindowMinHeight}"

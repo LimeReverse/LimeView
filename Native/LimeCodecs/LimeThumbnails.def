@@ -1,0 +1,4 @@
+LIBRARY LimeThumbnails
+EXPORTS
+    DllGetClassObject   PRIVATE
+    DllCanUnloadNow     PRIVATE

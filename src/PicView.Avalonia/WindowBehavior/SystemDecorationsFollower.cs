@@ -60,7 +60,12 @@ public static class SystemDecorationsFollower
                 return;
             }
 
-            hidden ??= window.SetValue(Window.WindowDecorationsProperty, WindowDecorations.None,
+            // On Windows, BorderOnly keeps WS_THICKFRAME (smooth native edge/corner resizing + Win11 rounded corners)
+            // without showing an OS titlebar or caption buttons while the interface is hidden.
+            var hiddenDecorations = OperatingSystem.IsWindows()
+                ? WindowDecorations.BorderOnly
+                : WindowDecorations.None;
+            hidden ??= window.SetValue(Window.WindowDecorationsProperty, hiddenDecorations,
                 BindingPriority.Animation);
         }
     }

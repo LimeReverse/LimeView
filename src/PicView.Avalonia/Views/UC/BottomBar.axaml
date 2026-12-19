@@ -1,6 +1,7 @@
 ﻿<UserControl
     Height="{CompiledBinding BottombarHeight.Value, Mode=OneWay}"
     IsVisible="{CompiledBinding IsBottomToolbarShown.Value, Mode=OneWay}"
+    MinHeight="0"
     x:Class="PicView.Avalonia.Views.UC.BottomBar"
     x:DataType="viewModels:MainWindowViewModel"
     xmlns="https://github.com/avaloniaui"
@@ -95,7 +96,8 @@
         BorderBrush="{DynamicResource BottomBarBorderColor}"
         BorderThickness="0,1,0,0"
         ContextMenu="{StaticResource BottomMenu}"
-        Height="{CompiledBinding BottombarHeight.Value, Mode=OneWay}"
+        MinHeight="0"
+        VerticalAlignment="Stretch"
         x:Name="MainBottomBorder">
         <Panel>
             <DockPanel Margin="6,0,14,0" LastChildFill="True">
@@ -118,10 +120,13 @@
                         Focusable="False"
                         Foreground="{DynamicResource BottomBarForegroundColor}"
                         Height="22"
+                        HorizontalContentAlignment="Center"
                         IconHeight="11"
                         IconWidth="8"
                         IsTabStop="False"
+                        Padding="0"
                         ToolTip.Tip="{CompiledBinding Translation.PrevImage.Value, Mode=OneWay}"
+                        VerticalContentAlignment="Center"
                         Width="80"
                         x:Name="PreviousButton">
                         <!--  The expanded gallery moves its selection, whether or not the file can go back  -->
@@ -144,10 +149,13 @@
                         Focusable="False"
                         Foreground="{DynamicResource BottomBarForegroundColor}"
                         Height="22"
+                        HorizontalContentAlignment="Center"
                         IconHeight="11"
                         IconWidth="8"
                         IsTabStop="False"
+                        Padding="0"
                         ToolTip.Tip="{CompiledBinding Translation.NextImage.Value, Mode=OneWay}"
+                        VerticalContentAlignment="Center"
                         Width="80"
                         x:Name="NextButton">
                         <!--  The expanded gallery moves its selection, whether or not the file can go forward  -->
@@ -179,13 +187,16 @@
                         CornerRadius="4"
                         Foreground="{DynamicResource BottomBarForegroundColor}"
                         Height="22"
+                        HorizontalContentAlignment="Center"
                         Icon="{StaticResource RotateCwImage}"
                         IconHeight="14"
                         IconWidth="14"
                         IsEnabled="{CompiledBinding Availability.CanTransform.Value, FallbackValue=False, Mode=OneWay}"
                         IsRepeatEnabled="False"
                         IsTabStop="False"
+                        Padding="0"
                         ToolTip.Tip="{CompiledBinding Translation.RotateRight.Value, Mode=OneWay}"
+                        VerticalContentAlignment="Center"
                         Width="28"
                         x:Name="RotateRightButton" />
 
@@ -199,13 +210,16 @@
                         CornerRadius="4"
                         Foreground="{DynamicResource BottomBarForegroundColor}"
                         Height="22"
+                        HorizontalContentAlignment="Center"
                         Icon="{StaticResource RefreshCcwOff}"
                         IconHeight="14"
                         IconWidth="14"
                         IsEnabled="{CompiledBinding Availability.CanTransform.Value, FallbackValue=False, Mode=OneWay}"
                         IsRepeatEnabled="False"
                         IsTabStop="False"
+                        Padding="0"
                         ToolTip.Tip="{CompiledBinding Translation.ResetZoom.Value, Mode=OneWay}"
+                        VerticalContentAlignment="Center"
                         Width="28"
                         x:Name="ResetZoomButton" />
 
@@ -219,12 +233,15 @@
                         CornerRadius="4"
                         Foreground="{DynamicResource BottomBarForegroundColor}"
                         Height="22"
+                        HorizontalContentAlignment="Center"
                         Icon="{StaticResource PinImage}"
                         IconHeight="14"
                         IconWidth="14"
                         IsRepeatEnabled="False"
                         IsTabStop="False"
+                        Padding="0"
                         ToolTip.Tip="{CompiledBinding Translation.StayTopMost.Value, Mode=OneWay}"
+                        VerticalContentAlignment="Center"
                         Width="28"
                         x:Name="PinButton" />
 
@@ -239,11 +256,14 @@
                         Data="{StaticResource FullscreenGeometry}"
                         Foreground="{DynamicResource BottomBarForegroundColor}"
                         Height="22"
+                        HorizontalContentAlignment="Center"
                         IconHeight="12"
                         IconWidth="12"
                         IsRepeatEnabled="False"
                         IsTabStop="False"
+                        Padding="0"
                         ToolTip.Tip="{CompiledBinding Translation.Fullscreen.Value, Mode=OneWay}"
+                        VerticalContentAlignment="Center"
                         Width="28"
                         x:Name="FullscreenButton" />
 
@@ -257,12 +277,15 @@
                         CornerRadius="4"
                         Foreground="{DynamicResource BottomBarForegroundColor}"
                         Height="22"
+                        HorizontalContentAlignment="Center"
                         Icon="{StaticResource CogImage}"
                         IconHeight="14"
                         IconWidth="14"
                         IsRepeatEnabled="False"
                         IsTabStop="False"
+                        Padding="0"
                         ToolTip.Tip="{CompiledBinding Translation.Settings.Value, Mode=OneWay}"
+                        VerticalContentAlignment="Center"
                         Width="28"
                         x:Name="SettingsMenuButton" />
 
@@ -274,11 +297,14 @@
                         CornerRadius="4"
                         Foreground="{DynamicResource BottomBarForegroundColor}"
                         Height="22"
+                        HorizontalContentAlignment="Center"
                         Icon="{StaticResource EllipsisVerticalImage}"
                         IconHeight="14"
                         IconWidth="14"
                         IsRepeatEnabled="False"
                         IsTabStop="False"
+                        Padding="0"
+                        VerticalContentAlignment="Center"
                         Width="28"
                         x:Name="MoreButton">
                         <Button.Flyout>

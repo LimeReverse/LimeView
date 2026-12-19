@@ -35,6 +35,11 @@ public static partial class ImageSizeReader
             return size;
         }
 
+        if (opened && NativeCodecInterop.IsSupportedPath(path) && NativeCodecInterop.TryGetImageInfo(path, out size))
+        {
+            return size;
+        }
+
         // A file that could not even be opened would only make ImageMagick throw
         return opened ? PingWithMagick(path) : default;
     }

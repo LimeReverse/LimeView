@@ -9,7 +9,10 @@
     x:DataType="vm:TabViewModel">
     <!--  The gallery docks to an edge of this filling DockPanel (GalleryAnimationControl), so it is never reparented  -->
     <DockPanel LastChildFill="True">
-        <gallery:GalleryView x:Name="GalleryView" ZIndex="1" />
+        <gallery:GalleryView
+            IsVisible="False"
+            x:Name="GalleryView"
+            ZIndex="1" />
 
         <!--  The shown viewer's docked bar, moved here so it takes its own space at an edge, inside the gallery's  -->
         <Panel x:Name="BarHost" IsVisible="{CompiledBinding !Gallery.IsGalleryExpanded.Value}" />

@@ -21,6 +21,7 @@ public partial class BottomBar : UserControl, IDisposable
     private readonly IDisposable _sizingWhenShown;
     private CompositeDisposable? _viewSubscriptions;
     private bool _handlersAttached;
+    private bool _isDisposed;
 
     public BottomBar()
     {
@@ -42,6 +43,12 @@ public partial class BottomBar : UserControl, IDisposable
         }
     }
 
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        BindViewModel();
+    }
+
     private void OnLoaded(object? sender, RoutedEventArgs e)
     {
         if (!_handlersAttached)
@@ -57,6 +64,10 @@ public partial class BottomBar : UserControl, IDisposable
         }
 
         BindViewModel();
+        if (TopLevel.GetTopLevel(this) is { Bounds.Width: > 0 } top)
+        {
+            ResponsiveNavigationBtnSize(top.Bounds.Width);
+        }
 
         if (Settings.Theme.GlassTheme)
         {
@@ -69,7 +80,7 @@ public partial class BottomBar : UserControl, IDisposable
         _viewSubscriptions?.Dispose();
         _viewSubscriptions = null;
 
-        if (DataContext is not MainWindowViewModel vm)
+        if (_isDisposed || DataContext is not MainWindowViewModel vm)
         {
             return;
         }
@@ -259,6 +270,7 @@ public partial class BottomBar : UserControl, IDisposable
 
     public void Dispose()
     {
+        _isDisposed = true;
         Loaded -= OnLoaded;
         if (_handlersAttached)
         {

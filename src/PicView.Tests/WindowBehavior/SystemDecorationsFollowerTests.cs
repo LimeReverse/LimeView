@@ -31,6 +31,9 @@ public class SystemDecorationsFollowerTests
     public void AreHidden_FollowsTheInterfaceOutsideFullscreen(bool showInterface, WindowMode shownMode, bool expected) =>
         Assert.Equal(expected, SystemDecorationsFollower.AreHidden(showInterface, shownMode));
 
+    private static WindowDecorations ExpectedHiddenDecorations =>
+        OperatingSystem.IsWindows() ? WindowDecorations.BorderOnly : WindowDecorations.None;
+
     [AvaloniaFact]
     public async Task ToggleInterface_Hiding_TurnsTheDecorationsOff()
     {
@@ -40,7 +43,7 @@ public class SystemDecorationsFollowerTests
         await ToggleHelper.ToggleInterface(vm);
 
         Assert.False(vm.IsUIShown.Value);
-        Assert.Equal(WindowDecorations.None, window.WindowDecorations);
+        Assert.Equal(ExpectedHiddenDecorations, window.WindowDecorations);
     }
 
     [AvaloniaFact]
@@ -62,7 +65,7 @@ public class SystemDecorationsFollowerTests
         window.WindowDecorations = WindowDecorations.BorderOnly;
 
         await ToggleHelper.ToggleInterface(vm);
-        Assert.Equal(WindowDecorations.None, window.WindowDecorations);
+        Assert.Equal(ExpectedHiddenDecorations, window.WindowDecorations);
         await ToggleHelper.ToggleInterface(vm);
 
         Assert.Equal(WindowDecorations.BorderOnly, window.WindowDecorations);
@@ -75,7 +78,7 @@ public class SystemDecorationsFollowerTests
 
         var (window, _, _) = CreateWindow();
 
-        Assert.Equal(WindowDecorations.None, window.WindowDecorations);
+        Assert.Equal(ExpectedHiddenDecorations, window.WindowDecorations);
     }
 
     [AvaloniaFact]
@@ -88,7 +91,7 @@ public class SystemDecorationsFollowerTests
         Assert.Equal(WindowDecorations.Full, window.WindowDecorations);
 
         switcher.ToggleFullscreen();
-        Assert.Equal(WindowDecorations.None, window.WindowDecorations);
+        Assert.Equal(ExpectedHiddenDecorations, window.WindowDecorations);
     }
 
     [AvaloniaFact]
@@ -99,7 +102,7 @@ public class SystemDecorationsFollowerTests
         switcher.ToggleMaximized();
         await ToggleHelper.ToggleInterface(vm);
 
-        Assert.Equal(WindowDecorations.None, window.WindowDecorations);
+        Assert.Equal(ExpectedHiddenDecorations, window.WindowDecorations);
     }
 
     [AvaloniaFact]

@@ -50,12 +50,12 @@ public static partial class ImageSizeReader
 
         if (header.StartsWith("DDS "u8))
         {
-            return TryReadDds(header, out size);
+            return TryReadDds(header, out size) || NativeCodecInterop.TryGetImageInfo(path, out size);
         }
 
         if (header.StartsWith(ExrSignature))
         {
-            return TryReadExr(handle, out size);
+            return TryReadExr(handle, out size) || NativeCodecInterop.TryGetImageInfo(path, out size);
         }
 
         if (header.StartsWith(JpegSignature))

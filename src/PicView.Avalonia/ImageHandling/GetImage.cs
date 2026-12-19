@@ -5,6 +5,7 @@ using Avalonia.Platform;
 using ImageMagick;
 using PicView.Core.DebugTools;
 using PicView.Core.FileHandling;
+using PicView.Core.ImageDecoding;
 using PicView.Core.ImageReading;
 using PicView.Core.ViewModels;
 using SkiaSharp;
@@ -72,11 +73,91 @@ public static class GetImage
     }
 
     /// <summary>
+    /// Decodes EXR or DDS via <c>LimeNativeCodecs.dll</c> directly into a premultiplied BGRA8888
+    /// <see cref="WriteableBitmap"/>. Returns null if the native DLL is unavailable or cannot decode the file,
+    /// allowing callers to fall back cleanly to ImageMagick.
+    /// </summary>
+    public static unsafe WriteableBitmap? TryGetNativeCodecBitmap(FileInfo fileInfo, int maxExtent = 0)
+    {
+        if (fileInfo is null || !NativeCodecInterop.IsSupportedPath(fileInfo.FullName))
+        {
+            return null;
+        }
+
+        var bgraPtr = IntPtr.Zero;
+        try
+        {
+            if (!NativeCodecInterop.TryDecode(fileInfo.FullName, maxExtent, out bgraPtr, out var width, out var height))
+            {
+                return null;
+            }
+
+            var bitmap = new WriteableBitmap(
+                new PixelSize(width, height),
+                new Vector(96, 96),
+                PixelFormat.Bgra8888,
+                AlphaFormat.Premul);
+
+            try
+            {
+                using var framebuffer = bitmap.Lock();
+                var srcStride = checked((long)width * 4);
+                var dstStride = (long)framebuffer.RowBytes;
+                var srcBase = (byte*)bgraPtr;
+                var dstBase = (byte*)framebuffer.Address;
+
+                if (dstStride == srcStride)
+                {
+                    var totalBytes = checked(srcStride * height);
+                    Buffer.MemoryCopy(srcBase, dstBase, totalBytes, totalBytes);
+                }
+                else
+                {
+                    var copyBytes = Math.Min(srcStride, dstStride);
+                    for (var y = 0; y < height; y++)
+                    {
+                        Buffer.MemoryCopy(
+                            srcBase + y * srcStride,
+                            dstBase + y * dstStride,
+                            dstStride,
+                            copyBytes);
+                    }
+                }
+
+                return bitmap;
+            }
+            catch
+            {
+                bitmap.Dispose();
+                throw;
+            }
+        }
+        catch (Exception e)
+        {
+            DebugHelper.LogDebug(nameof(GetImage), nameof(TryGetNativeCodecBitmap), e);
+            return null;
+        }
+        finally
+        {
+            if (bgraPtr != IntPtr.Zero)
+            {
+                NativeCodecInterop.FreeBuffer(bgraPtr);
+            }
+        }
+    }
+
+    /// <summary>
     /// Decodes any format ImageMagick supports, applying the EXIF orientation and converting to sRGB.
+    /// For EXR and DDS, tries <c>LimeNativeCodecs.dll</c> first and falls back to ImageMagick if unavailable.
     /// Falls back to Skia for common formats when ImageMagick cannot read the file.
     /// </summary>
     public static Bitmap? GetNonStandardBitmap(FileInfo fileInfo, MagickImage? magickImage = null)
     {
+        if (fileInfo is not null && TryGetNativeCodecBitmap(fileInfo) is { } nativeBitmap)
+        {
+            return nativeBitmap;
+        }
+
         var shouldDisposeMagickImage = magickImage is null;
         magickImage ??= new MagickImage();
 

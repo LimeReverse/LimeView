@@ -32,6 +32,7 @@ public partial class WinMainWindow : MainWindow
         SharedMainView = MainView;
         UIHelper.Initialize(this);
         ArrangedWindowHook.Attach(this);
+        ResizeBorderHook.Attach(this);
     }
 
     protected override IWindowProvider CreateWindowProvider() => new Win32WindowProvider();

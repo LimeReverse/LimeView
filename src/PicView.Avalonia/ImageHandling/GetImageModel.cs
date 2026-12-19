@@ -106,6 +106,13 @@ public static class GetImageModel
                     return GetBase64ImageModel(fileInfo) ?? CreateErrorImageModel(fileInfo);
             }
 
+            if (NativeCodecInterop.IsSupportedPath(fileInfo.FullName) &&
+                GetImage.TryGetNativeCodecBitmap(fileInfo) is { } nativeBitmap)
+            {
+                SetBitmapProperties(nativeBitmap, imageModel);
+                return imageModel;
+            }
+
             magickImage ??= GetImage.CreateAndPingMagickImage(fileInfo);
 
             ct.ThrowIfCancellationRequested();
@@ -175,6 +182,13 @@ public static class GetImageModel
 
                 case Container.Base64:
                     return await GetBase64ImageModelAsync(fileInfo, ct).ConfigureAwait(false) ?? CreateErrorImageModel(fileInfo);
+            }
+
+            if (NativeCodecInterop.IsSupportedPath(fileInfo.FullName) &&
+                GetImage.TryGetNativeCodecBitmap(fileInfo) is { } nativeBitmap)
+            {
+                SetBitmapProperties(nativeBitmap, imageModel);
+                return imageModel;
             }
 
             magickImage ??= GetImage.CreateAndPingMagickImage(fileInfo);

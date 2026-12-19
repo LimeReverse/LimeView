@@ -7,6 +7,7 @@ using ImageMagick.Formats;
 using PicView.Avalonia.Svg;
 using PicView.Core.DebugTools;
 using PicView.Core.FileHandling;
+using PicView.Core.ImageDecoding;
 using PicView.Core.IPlatform;
 using SkiaSharp;
 #if MAGICK_LEGACY
@@ -31,6 +32,16 @@ public static class GetThumbnails
             if (fileInfo is null)
             {
                 return null;
+            }
+
+            if (NativeCodecInterop.IsSupportedPath(fileInfo.FullName))
+            {
+                var maxExtent = (int)Math.Clamp((long)height * 2, 128, 1024);
+                var nativeThumb = GetImage.TryGetNativeCodecBitmap(fileInfo, maxExtent);
+                if (nativeThumb is not null)
+                {
+                    return nativeThumb;
+                }
             }
 
             if (platform is not null && fileInfo.IsCommon() && (OperatingSystem.IsWindows() || OperatingSystem.IsMacOS()))
@@ -97,6 +108,16 @@ public static class GetThumbnails
             if (fileInfo is null)
             {
                 return null;
+            }
+
+            if (NativeCodecInterop.IsSupportedPath(fileInfo.FullName))
+            {
+                var maxExtent = (int)Math.Clamp((long)height * 2, 128, 1024);
+                var nativeThumb = GetImage.TryGetNativeCodecBitmap(fileInfo, maxExtent);
+                if (nativeThumb is not null)
+                {
+                    return nativeThumb;
+                }
             }
 
             using var magick = new MagickImage();
