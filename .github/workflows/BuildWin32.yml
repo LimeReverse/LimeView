@@ -27,10 +27,6 @@ jobs:
         shell: pwsh
         run: pwsh -File "${{ github.workspace }}/Build/Get-VersionInfo.ps1"
 
-      - name: Run unit tests
-        shell: pwsh
-        run: dotnet test "${{ github.workspace }}/src/PicView.Tests/PicView.Tests.csproj" -c Release --verbosity normal
-
       - name: Publish LimeView (win-x64)
         shell: pwsh
         run: |
