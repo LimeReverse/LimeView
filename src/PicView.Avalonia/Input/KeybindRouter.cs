@@ -187,8 +187,8 @@ public sealed class KeybindRouter
             return keybind;
         }
 
-        var plain = keybind with { Modifiers = KeyModifiers.None };
-        var withCtrl = keybind with { Modifiers = KeyModifiers.Control };
+        var plain = new Keybind(keybind.MouseButton, KeyModifiers.None);
+        var withCtrl = new Keybind(keybind.MouseButton, KeyModifiers.Control);
 
         var plainAction = keymap.Resolve(plain).Value;
         var ctrlAction = keymap.Resolve(withCtrl).Value;
@@ -201,12 +201,12 @@ public sealed class KeybindRouter
         var scrollToZoom = Settings.Zoom.ScrollToZoom;
         if (scrollToZoom && plainIsNav && ctrlIsZoom)
         {
-            return keybind with { Modifiers = keybind.Modifiers ^ KeyModifiers.Control };
+            return new Keybind(keybind.MouseButton, keybind.Modifiers ^ KeyModifiers.Control);
         }
 
         if (!scrollToZoom && plainIsZoom && ctrlIsNav)
         {
-            return keybind with { Modifiers = keybind.Modifiers ^ KeyModifiers.Control };
+            return new Keybind(keybind.MouseButton, keybind.Modifiers ^ KeyModifiers.Control);
         }
 
         return keybind;
